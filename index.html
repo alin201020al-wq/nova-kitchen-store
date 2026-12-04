@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NOVA Kitchen - أدوات مطبخ عملية بتصميم عصري">
+  <title>NOVA Kitchen | نوفا للمطبخ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#"><span class="brand-mark">N</span><span>NOVA <small>KITCHEN</small></span></a>
+  <nav><a href="#products">المنتجات</a><a href="#about">عن المتجر</a><a href="#contact">تواصل معنا</a></nav>
+  <button class="cart-button" id="openCart" aria-label="فتح السلة">السلة <b id="cartCount">0</b></button>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">اختيارات ذكية لمطبخ أجمل</span>
+      <h1>كل ما يحتاجه<br><em>مطبخك</em> في مكان واحد.</h1>
+      <p>أدوات عملية، تنظيم أذكى، وتجربة تسوق بسيطة. اكتشف تشكيلتنا المختارة بعناية.</p>
+      <a class="primary-link" href="#products">تسوق المنتجات <span>←</span></a>
+      <div class="hero-note"><span>✦</span> منتجات مختارة للاستخدام اليومي</div>
+    </div>
+    <div class="hero-art" role="img" aria-label="أدوات مطبخ عصرية">
+      <div class="art-card art-card-one"><span>01</span><strong>PREPARE</strong><small>حضّر بسهولة</small></div>
+      <div class="art-card art-card-two"><span>02</span><strong>ORGANIZE</strong><small>رتّب بذكاء</small></div>
+      <div class="art-circle">N</div>
+      <div class="art-caption">THE EVERYDAY<br>KITCHEN EDIT</div>
+    </div>
+  </section>
+
+  <section class="benefits">
+    <div><b>✦</b><span>اختيارات عملية</span></div>
+    <div><b>⌂</b><span>توصيل داخل المملكة</span></div>
+    <div><b>♡</b><span>خدمة عملاء ودودة</span></div>
+  </section>
+
+  <section class="products-section" id="products">
+    <div class="section-heading">
+      <div><span class="eyebrow">تسوّق NOVA</span><h2>منتجاتنا المختارة</h2></div>
+      <p>تشكيلة تجريبية قابلة للتعديل قبل الإطلاق.</p>
+    </div>
+    <div class="filters" id="filters">
+      <button class="filter active" data-category="الكل">الكل</button>
+      <button class="filter" data-category="الطبخ">أدوات الطبخ</button>
+      <button class="filter" data-category="التخزين">التخزين</button>
+      <button class="filter" data-category="التنظيم">التنظيم</button>
+      <button class="filter" data-category="التحضير">التحضير</button>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="about-symbol">N.</div>
+    <div><span class="eyebrow">عن NOVA KITCHEN</span><h2>تفاصيل صغيرة،<br>فرق كبير في مطبخك.</h2>
+      <p>نؤمن أن الأدوات المناسبة تجعل المهام اليومية أسهل. نعمل على اختيار منتجات عملية بتصميم جميل وقيمة مناسبة.</p>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="footer-brand">NOVA <small>KITCHEN</small></div>
+  <p>متجر أدوات المطبخ العصرية</p>
+  <small>© <span id="year"></span> NOVA Kitchen. جميع الحقوق محفوظة.</small>
+</footer>
+
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="سلة التسوق">
+  <div class="drawer-head"><h2>سلة التسوق</h2><button id="closeCart" class="close-button">✕</button></div>
+  <div id="cartItems" class="cart-items"><p class="empty">سلتك فارغة حالياً.</p></div>
+  <div class="cart-summary"><div><span>الإجمالي</span><strong id="cartTotal">0 ر.س</strong></div><button class="checkout-button" id="checkoutButton">متابعة الطلب</button><small>الدفع والشحن الفعليان يحتاجان ربط خدمات خارجية قبل الإطلاق.</small></div>
+</aside>
+
+<dialog id="checkoutDialog">
+  <form method="dialog" id="checkoutForm">
+    <button class="dialog-close" value="cancel" aria-label="إغلاق">✕</button>
+    <span class="eyebrow">إتمام الطلب التجريبي</span>
+    <h2>بيانات العميل</h2>
+    <label>الاسم الكامل<input name="name" required autocomplete="name"></label>
+    <label>رقم الجوال<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx"></label>
+    <label>المدينة<input name="city" required autocomplete="address-level2"></label>
+    <label>العنوان بالتفصيل<textarea name="address" required rows="2"></textarea></label>
+    <label>طريقة الدفع
+      <select name="payment"><option>الدفع عند الاستلام</option><option>الدفع الإلكتروني (غير مفعّل بعد)</option></select>
+    </label>
+    <button class="checkout-button" type="submit">إنشاء طلب تجريبي</button>
+    <p class="form-note">هذا نموذج عرض فقط. لن تُرسل البيانات إلى خادم ولن يتم تحصيل أي مبلغ.</p>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

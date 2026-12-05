@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -40,7 +41,7 @@
   <section class="products-section" id="products">
     <div class="section-heading">
       <div><span class="eyebrow">تسوّق NOVA</span><h2>منتجاتنا المختارة</h2></div>
-      <p>تشكيلة تجريبية قابلة للتعديل قبل الإطلاق.</p>
+      <p>تشكيلة مختارة من منتجات المطبخ.</p>
     </div>
     <div class="filters" id="filters">
       <button class="filter active" data-category="الكل">الكل</button>
@@ -76,20 +77,22 @@
 <dialog id="checkoutDialog">
   <form method="dialog" id="checkoutForm">
     <button class="dialog-close" value="cancel" aria-label="إغلاق">✕</button>
-    <span class="eyebrow">إتمام الطلب التجريبي</span>
+    <span class="eyebrow">إتمام الطلب</span>
     <h2>بيانات العميل</h2>
     <label>الاسم الكامل<input name="name" required autocomplete="name"></label>
     <label>رقم الجوال<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx"></label>
     <label>المدينة<input name="city" required autocomplete="address-level2"></label>
     <label>العنوان بالتفصيل<textarea name="address" required rows="2"></textarea></label>
-    <label>طريقة الدفع
-      <select name="payment"><option>الدفع عند الاستلام</option><option>الدفع الإلكتروني (غير مفعّل بعد)</option></select>
-    </label>
-    <button class="checkout-button" type="submit">إنشاء طلب تجريبي</button>
-    <p class="form-note">هذا نموذج عرض فقط. لن تُرسل البيانات إلى خادم ولن يتم تحصيل أي مبلغ.</p>
+    <label>ملاحظات إضافية<textarea name="notes" rows="2"></textarea></label>
+    <button class="checkout-button" type="submit">إرسال الطلب</button>
+    <p class="form-note">سيتم إرسال بيانات الطلب إلى المتجر عند اكتمال إعداد الربط.</p>
   </form>
 </dialog>
+
 <div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

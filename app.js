@@ -1,116 +1,281 @@
 
-const products = [
- {id:1,name:"طقم أدوات طبخ سيليكون",category:"الطبخ",price:89,icon:"🥄",desc:"أدوات عملية للاستخدام اليومي."},
- {id:2,name:"طقم علب حفظ الطعام",category:"التخزين",price:119,icon:"🥫",desc:"ترتيب أفضل وحفظ أسهل للأطعمة."},
- {id:3,name:"منظم أدراج المطبخ",category:"التنظيم",price:79,icon:"▤",desc:"استغل مساحة الأدراج بذكاء."},
- {id:4,name:"قطاعة خضار متعددة",category:"التحضير",price:99,icon:"🥕",desc:"تسهّل تحضير الخضار والوجبات."},
- {id:5,name:"مطحنة بهارات",category:"الطبخ",price:69,icon:"🫙",desc:"لإضافة نكهة طازجة لوصفاتك."},
- {id:6,name:"رف تنظيم قابل للتعديل",category:"التنظيم",price:109,icon:"▥",desc:"حل عملي للخزائن وأسطح العمل."},
- {id:7,name:"عبوة زيت للرش والصب",category:"التحضير",price:49,icon:"🫒",desc:"تحكم أسهل أثناء الطهي."},
- {id:8,name:"حافظات توابل",category:"التخزين",price:89,icon:"🧂",desc:"رتّب التوابل واجعلها بمتناول اليد."}
-];
-
-let cart = [];
 const $ = s => document.querySelector(s);
-const money = n => `${n.toLocaleString("ar-SA")} ر.س`;
+const money = n => `${Number(n).toLocaleString("ar-SA")} ر.س`;
 
-function renderProducts(category="الكل"){
- const list=category==="الكل"?products:products.filter(p=>p.category===category);
- $("#productGrid").innerHTML=list.map(p=>`<article class="product-card"><div class="product-visual"><span>${p.category}</span>${p.icon}</div><h3>${p.name}</h3><p>${p.desc}</p><div class="product-bottom"><strong class="price">${money(p.price)}</strong><button class="add-button" data-add="${p.id}">أضف للسلة +</button></div></article>`).join("");
+const config = window.NOVA_CONFIG;
+const supabaseClient = window.supabase?.createClient(
+  config?.SUPABASE_URL,
+  config?.SUPABASE_PUBLISHABLE_KEY
+);
+
+let products = [];
+let cart = [];
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
-function renderCart(){
- const count=cart.reduce((s,x)=>s+x.qty,0), total=cart.reduce((s,x)=>s+x.price*x.qty,0);
- $("#cartCount").textContent=count;
- $("#cartTotal").textContent=money(total);
- $("#cartItems").innerHTML=cart.length?cart.map(x=>`<div class="cart-row"><div><strong>${x.name}</strong><small>${money(x.price)} للقطعة</small></div><div class="qty"><button data-dec="${x.id}">−</button><b>${x.qty}</b><button data-inc="${x.id}">+</button></div></div>`).join(""):'<p class="empty">سلتك فارغة حالياً.</p>';
+function toast(message) {
+  const element = $("#toast");
+  element.textContent = message;
+  element.classList.add("show");
+  setTimeout(() => element.classList.remove("show"), 2500);
 }
 
-function toast(msg){
- const t=$("#toast");
- t.textContent=msg;
- t.classList.add("show");
- setTimeout(()=>t.classList.remove("show"),2200);
+function productIcon(category) {
+  const icons = {
+    "الطبخ": "🥄",
+    "التخزين": "🥫",
+    "التنظيم": "▤",
+    "التحضير": "🥕"
+  };
+  return icons[category] || "🍽️";
 }
 
-function showCart(){
- $("#cartDrawer").classList.add("open");
- $("#backdrop").classList.add("show");
+function renderProducts(category = "الكل") {
+  const list = category === "الكل"
+    ? products
+    : products.filter(p => p.category === category);
+
+  if (!list.length) {
+    $("#productGrid").innerHTML =
+      '<p class="empty">لا توجد منتجات في هذا القسم حالياً.</p>';
+    return;
+  }
+
+  $("#productGrid").innerHTML = list.map(p => `
+    <article class="product-card">
+      <div class="product-visual">
+        <span>${escapeHTML(p.category)}</span>
+        ${p.image_url
+          ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" style="width:100%;height:100%;object-fit:contain;">`
+          : productIcon(p.category)}
+      </div>
+      <h3>${escapeHTML(p.name)}</h3>
+      <p>${escapeHTML(p.description || "")}</p>
+      <div class="product-bottom">
+        <strong class="price">${money(p.price)}</strong>
+        <button class="add-button" data-add="${escapeHTML(p.id)}">
+          أضف للسلة +
+        </button>
+      </div>
+    </article>
+  `).join("");
 }
 
-function hideCart(){
- $("#cartDrawer").classList.remove("open");
- $("#backdrop").classList.remove("show");
+async function loadProducts() {
+  if (!supabaseClient) {
+    $("#productGrid").innerHTML =
+      '<p class="empty">تعذر الاتصال بإعدادات المتجر. تحقق من ملف config.js.</p>';
+    return;
+  }
+
+  $("#productGrid").innerHTML =
+    '<p class="empty">جاري تحميل المنتجات...</p>';
+
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("id,name,category,price,image_url,description")
+    .eq("is_active", true)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error(error);
+    $("#productGrid").innerHTML =
+      '<p class="empty">تعذر تحميل المنتجات. حاول تحديث الصفحة.</p>';
+    return;
+  }
+
+  products = (data || []).map(p => ({
+    ...p,
+    price: Number(p.price)
+  }));
+
+  renderProducts();
 }
 
-$("#productGrid").addEventListener("click",e=>{
- const id=Number(e.target.dataset.add);
- if(!id)return;
- const p=products.find(x=>x.id===id), old=cart.find(x=>x.id===id);
- old?old.qty++:cart.push({...p,qty:1});
- renderCart();
- toast("تمت إضافة المنتج إلى السلة");
+function renderCart() {
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.qty, 0
+  );
+
+  $("#cartCount").textContent = count;
+  $("#cartTotal").textContent = money(total);
+
+  $("#cartItems").innerHTML = cart.length
+    ? cart.map(item => `
+      <div class="cart-row">
+        <div>
+          <strong>${escapeHTML(item.name)}</strong>
+          <small>${money(item.price)} للقطعة</small>
+        </div>
+        <div class="qty">
+          <button data-dec="${escapeHTML(item.id)}">−</button>
+          <b>${item.qty}</b>
+          <button data-inc="${escapeHTML(item.id)}">+</button>
+        </div>
+      </div>
+    `).join("")
+    : '<p class="empty">سلتك فارغة حالياً.</p>';
+}
+
+function showCart() {
+  $("#cartDrawer").classList.add("open");
+  $("#backdrop").classList.add("show");
+}
+
+function hideCart() {
+  $("#cartDrawer").classList.remove("open");
+  $("#backdrop").classList.remove("show");
+}
+
+$("#productGrid").addEventListener("click", event => {
+  const button = event.target.closest("[data-add]");
+  if (!button) return;
+
+  const product = products.find(p => p.id === button.dataset.add);
+  if (!product) return;
+
+  const oldItem = cart.find(item => item.id === product.id);
+
+  if (oldItem) {
+    oldItem.qty++;
+  } else {
+    cart.push({ ...product, qty: 1 });
+  }
+
+  renderCart();
+  toast("تمت إضافة المنتج إلى السلة");
 });
 
-$("#filters").addEventListener("click",e=>{
- const b=e.target.closest("[data-category]");
- if(!b)return;
- document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");
- renderProducts(b.dataset.category);
+$("#filters").addEventListener("click", event => {
+  const button = event.target.closest("[data-category]");
+  if (!button) return;
+
+  document.querySelectorAll(".filter").forEach(item =>
+    item.classList.remove("active")
+  );
+
+  button.classList.add("active");
+  renderProducts(button.dataset.category);
 });
 
-$("#cartItems").addEventListener("click",e=>{
- const inc=e.target.dataset.inc,dec=e.target.dataset.dec;
- if(inc)cart.find(x=>x.id===Number(inc)).qty++;
- if(dec){
-  const p=cart.find(x=>x.id===Number(dec));
-  p.qty--;
-  if(p.qty<=0)cart=cart.filter(x=>x.id!==p.id);
- }
- renderCart();
+$("#cartItems").addEventListener("click", event => {
+  const inc = event.target.closest("[data-inc]");
+  const dec = event.target.closest("[data-dec]");
+
+  if (inc) {
+    const item = cart.find(p => p.id === inc.dataset.inc);
+    if (item) item.qty++;
+  }
+
+  if (dec) {
+    const item = cart.find(p => p.id === dec.dataset.dec);
+    if (item) {
+      item.qty--;
+      if (item.qty <= 0) {
+        cart = cart.filter(p => p.id !== item.id);
+      }
+    }
+  }
+
+  renderCart();
 });
 
-$("#openCart").onclick=showCart;
-$("#closeCart").onclick=hideCart;
-$("#backdrop").onclick=hideCart;
+$("#openCart").onclick = showCart;
+$("#closeCart").onclick = hideCart;
+$("#backdrop").onclick = hideCart;
 
-$("#checkoutButton").onclick=()=>{
- if(!cart.length){
-  toast("أضف منتجاً إلى السلة أولاً");
-  return;
- }
- hideCart();
- $("#checkoutDialog").showModal();
+$("#checkoutButton").onclick = () => {
+  if (!cart.length) {
+    toast("أضف منتجاً إلى السلة أولاً");
+    return;
+  }
+
+  hideCart();
+  $("#checkoutDialog").showModal();
 };
 
 // إصلاح زر X لإغلاق نافذة إتمام الطلب
-$("#checkoutDialog").addEventListener("click",e=>{
- const button=e.target.closest("button");
- if(!button)return;
- const label=(button.getAttribute("aria-label")||button.textContent).trim().toLowerCase();
- if(["x","×","✕","إغلاق","close"].includes(label)){
-  $("#checkoutDialog").close();
- }
+$("#checkoutDialog").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  const label = (
+    button.getAttribute("aria-label") || button.textContent
+  ).trim().toLowerCase();
+
+  if (["x", "×", "✕", "إغلاق", "close"].includes(label)) {
+    $("#checkoutDialog").close();
+  }
 });
 
-$("#checkoutForm").addEventListener("submit",e=>{
- e.preventDefault();
- const data=Object.fromEntries(new FormData(e.target));
- const order={
-  customer:data,
-  items:cart.map(({id,name,price,qty})=>({id,name,price,qty})),
-  total:cart.reduce((s,x)=>s+x.price*x.qty,0),
-  createdAt:new Date().toISOString()
- };
- console.log("DEMO ORDER ONLY",order);
- $("#checkoutDialog").close();
- e.target.reset();
- cart=[];
- renderCart();
- toast("تم إنشاء طلب تجريبي محلياً. لم يتم إرسال الطلب.");
+// إرسال الطلب إلى قاعدة البيانات
+$("#checkoutForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!supabaseClient) {
+    toast("تعذر الاتصال بقاعدة البيانات");
+    return;
+  }
+
+  if (!cart.length) {
+    toast("السلة فارغة");
+    return;
+  }
+
+  const form = event.target;
+  const submitButton = form.querySelector('[type="submit"]');
+  const originalText = submitButton.textContent;
+
+  const data = new FormData(form);
+
+  const order = {
+    customer_name: String(data.get("name") || "").trim(),
+    customer_phone: String(data.get("phone") || "").trim(),
+    city: String(data.get("city") || "").trim(),
+    address: String(data.get("address") || "").trim(),
+    notes: String(data.get("notes") || "").trim() || null,
+    items: cart.map(item => ({
+      product_id: item.id,
+      quantity: item.qty
+    }))
+  };
+
+  submitButton.disabled = true;
+  submitButton.textContent = "جاري إرسال الطلب...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("orders")
+      .insert(order);
+
+    if (error) throw error;
+
+    $("#checkoutDialog").close();
+    form.reset();
+    cart = [];
+    renderCart();
+
+    toast("تم إرسال طلبك بنجاح، شكراً لك!");
+
+  } catch (error) {
+    console.error("Order error:", error);
+    toast("لم يتم إرسال الطلب. حاول مرة أخرى.");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = originalText;
+  }
 });
 
-$("#year").textContent=new Date().getFullYear();
-renderProducts();
+$("#year").textContent = new Date().getFullYear();
+
 renderCart();
+loadProducts();

@@ -7,6 +7,9 @@ const supabaseClient = window.supabase.createClient(
 );
 
 const $ = selector => document.querySelector(selector);
+const BUCKET = "products-images";
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const loginForm = $("#loginForm");
 const loginMessage = $("#loginMessage");
@@ -36,6 +39,7 @@ function renderDashboard() {
   adminContent.innerHTML = `
     <section style="margin:25px 0;padding:18px;border:1px solid #ddd;border-radius:14px;">
       <h2>إدارة المنتجات</h2>
+
       <form id="productForm">
         <input type="hidden" id="productId">
 
@@ -48,7 +52,25 @@ function renderDashboard() {
         <label>السعر بالريال</label>
         <input id="productPrice" type="number" min="0" step="0.01" required>
 
-        <label>رابط صورة المنتج (اختياري)</label>
+        <label>صورة المنتج من الآيفون</label>
+        <input
+          id="productFile"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          style="display:block;width:100%;margin:10px 0;"
+        >
+
+        <p id="imageMessage" style="color:#666;">
+          اختر صورة بحجم لا يتجاوز 5 ميجابايت.
+        </p>
+
+        <img
+          id="imagePreview"
+          alt="معاينة صورة المنتج"
+          style="display:none;width:150px;height:150px;object-fit:cover;border-radius:12px;margin:10px 0;"
+        >
+
+        <label>رابط صورة بديل (اختياري)</label>
         <input id="productImage" type="url" placeholder="https://...">
 
         <label>وصف المنتج</label>
@@ -60,7 +82,10 @@ function renderDashboard() {
         </label>
 
         <button type="submit" id="productSubmit">إضافة المنتج</button>
-        <button type="button" id="cancelEdit" style="display:none;background:#777;">إلغاء التعديل</button>
+        <button type="button" id="cancelEdit" style="display:none;background:#777;">
+          إلغاء التعديل
+        </button>
+
         <p id="productMessage"></p>
       </form>
 
@@ -75,6 +100,42 @@ function renderDashboard() {
 
   loadProducts();
   loadOrders();
+}
+
+async function uploadProductImage(file) {
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    throw new Error("اختر صورة بصيغة JPG أو PNG أو WEBP.");
+  }
+
+  if (file.size > MAX_IMAGE_SIZE) {
+    throw new Error("حجم الصورة أكبر من 5 ميجابايت.");
+  }
+
+  const extension = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  }[file.type];
+
+  const filePath = `${crypto.randomUUID()}.${extension}`;
+
+  const { error } = await supabaseClient.storage
+    .from(BUCKET)
+    .upload(filePath, file, {
+      contentType: file.type,
+      upsert: false
+    });
+
+  if (error) {
+    console.error(error);
+    throw new Error("تعذر رفع الصورة. تحقق من صلاحيات التخزين.");
+  }
+
+  const { data } = supabaseClient.storage
+    .from(BUCKET)
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
 }
 
 async function loadProducts() {
@@ -93,11 +154,19 @@ async function loadProducts() {
 
   if (!data || data.length === 0) {
     container.innerHTML = "<p>لا توجد منتجات.</p>";
+    container.dataset.products = "[]";
     return;
   }
 
   container.innerHTML = data.map(product => `
     <article style="border:1px solid #ddd;border-radius:12px;padding:14px;margin:12px 0;">
+      ${product.image_url ? `
+        <img
+          src="${escapeHTML(product.image_url)}"
+          alt="${escapeHTML(product.name)}"
+          style="width:110px;height:110px;object-fit:cover;border-radius:10px;"
+        >
+      ` : ""}
       <h3>${escapeHTML(product.name)}</h3>
       <p>القسم: ${escapeHTML(product.category)}</p>
       <p>السعر: ${Number(product.price).toLocaleString("ar-SA")} ر.س</p>
@@ -173,6 +242,9 @@ function resetProductForm() {
   $("#productSubmit").textContent = "إضافة المنتج";
   $("#cancelEdit").style.display = "none";
   $("#productMessage").textContent = "";
+  $("#imageMessage").textContent = "اختر صورة بحجم لا يتجاوز 5 ميجابايت.";
+  $("#imagePreview").style.display = "none";
+  $("#imagePreview").removeAttribute("src");
 }
 
 async function checkAdmin(user) {
@@ -217,6 +289,34 @@ loginForm.addEventListener("submit", async event => {
   await checkAdmin(data.user);
 });
 
+adminContent.addEventListener("change", event => {
+  if (event.target.id !== "productFile") return;
+
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const message = $("#imageMessage");
+  const preview = $("#imagePreview");
+
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    message.textContent = "اختر صورة JPG أو PNG أو WEBP.";
+    event.target.value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  if (file.size > MAX_IMAGE_SIZE) {
+    message.textContent = "حجم الصورة أكبر من 5 ميجابايت.";
+    event.target.value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+  message.textContent = "تم اختيار الصورة، وستُرفع عند حفظ المنتج.";
+});
+
 adminContent.addEventListener("submit", async event => {
   if (event.target.id !== "productForm") return;
 
@@ -224,6 +324,7 @@ adminContent.addEventListener("submit", async event => {
 
   const button = $("#productSubmit");
   const productId = $("#productId").value;
+  const selectedFile = $("#productFile").files[0];
 
   const product = {
     name: $("#productName").value.trim(),
@@ -241,30 +342,46 @@ adminContent.addEventListener("submit", async event => {
   }
 
   button.disabled = true;
-  button.textContent = "جاري الحفظ...";
 
-  const result = productId
-    ? await supabaseClient.from("products").update(product).eq("id", productId)
-    : await supabaseClient.from("products").insert(product);
+  try {
+    if (selectedFile) {
+      button.textContent = "جاري رفع الصورة...";
+      product.image_url = await uploadProductImage(selectedFile);
+    }
 
-  button.disabled = false;
-  button.textContent = productId ? "حفظ التعديل" : "إضافة المنتج";
+    button.textContent = "جاري حفظ المنتج...";
 
-  if (result.error) {
-    console.error(result.error);
-    $("#productMessage").textContent = "تعذر الحفظ. تحقق من صلاحيات المنتجات.";
-    return;
+    const result = productId
+      ? await supabaseClient.from("products").update(product).eq("id", productId)
+      : await supabaseClient.from("products").insert(product);
+
+    if (result.error) {
+      console.error(result.error);
+      throw new Error("تعذر حفظ المنتج. تحقق من صلاحيات المنتجات.");
+    }
+
+    $("#productMessage").textContent = "تم حفظ المنتج بنجاح.";
+    resetProductForm();
+    await loadProducts();
+
+  } catch (error) {
+    console.error(error);
+    $("#productMessage").textContent = error.message || "حدث خطأ أثناء الحفظ.";
+  } finally {
+    button.disabled = false;
+    button.textContent = productId ? "حفظ التعديل" : "إضافة المنتج";
   }
-
-  $("#productMessage").textContent = "تم حفظ المنتج بنجاح.";
-  resetProductForm();
-  await loadProducts();
 });
 
 adminContent.addEventListener("click", async event => {
   const editButton = event.target.closest("[data-edit-product]");
   const deleteButton = event.target.closest("[data-delete-product]");
   const statusButton = event.target.closest("[data-save-status]");
+
+  if (event.target.id === "cancelEdit") {
+    resetProductForm();
+    return;
+  }
 
   if (editButton) {
     const products = JSON.parse($("#productsList").dataset.products || "[]");
@@ -322,10 +439,6 @@ adminContent.addEventListener("click", async event => {
     } else {
       alert("تم تحديث حالة الطلب بنجاح.");
     }
-  }
-
-  if (event.target.id === "cancelEdit") {
-    resetProductForm();
   }
 });
 

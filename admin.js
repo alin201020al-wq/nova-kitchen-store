@@ -15,6 +15,8 @@ const loginMessage = $("#loginMessage");
 const dashboard = $("#dashboard");
 const adminContent = $("#adminContent");
 
+let currentSection = "products";
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -36,7 +38,39 @@ function formatDate(value) {
 
 function renderDashboard() {
   adminContent.innerHTML = `
-    <section style="margin:25px 0;padding:18px;border:1px solid #ddd;border-radius:14px;">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;">
+      <button type="button" id="showProducts">إدارة المنتجات</button>
+      <button type="button" id="showOrders">طلبات العملاء</button>
+    </div>
+
+    <div id="sectionContent"></div>
+  `;
+
+  $("#showProducts").addEventListener("click", () => showSection("products"));
+  $("#showOrders").addEventListener("click", () => showSection("orders"));
+
+  showSection("products");
+}
+
+function showSection(section) {
+  currentSection = section;
+
+  $("#showProducts").style.background =
+    section === "products" ? "#16803c" : "#777";
+
+  $("#showOrders").style.background =
+    section === "orders" ? "#16803c" : "#777";
+
+  if (section === "products") {
+    renderProductsSection();
+  } else {
+    renderOrdersSection();
+  }
+}
+
+function renderProductsSection() {
+  $("#sectionContent").innerHTML = `
+    <section style="margin:20px 0;padding:18px;border:1px solid #ddd;border-radius:14px;">
       <h2>إدارة المنتجات</h2>
 
       <form id="productForm">
@@ -90,14 +124,19 @@ function renderDashboard() {
 
       <div id="productsList">جاري تحميل المنتجات...</div>
     </section>
+  `;
 
-    <section style="margin:25px 0;">
+  loadProducts();
+}
+
+function renderOrdersSection() {
+  $("#sectionContent").innerHTML = `
+    <section style="margin:20px 0;">
       <h2>طلبات العملاء</h2>
       <div id="ordersList">جاري تحميل الطلبات...</div>
     </section>
   `;
 
-  loadProducts();
   loadOrders();
 }
 
@@ -139,6 +178,7 @@ async function uploadProductImage(file) {
 
 async function loadProducts() {
   const container = $("#productsList");
+  if (!container) return;
 
   const { data, error } = await supabaseClient
     .from("products")
@@ -180,6 +220,7 @@ async function loadProducts() {
 
 async function loadOrders() {
   const container = $("#ordersList");
+  if (!container) return;
 
   const { data, error } = await supabaseClient
     .from("orders")

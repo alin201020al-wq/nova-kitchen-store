@@ -10,7 +10,6 @@ const supabaseClient = window.supabase?.createClient(
 let products = [];
 let cart = [];
 
-// تنسيق الصور داخل بطاقات المنتجات
 const productImageStyle = document.createElement("style");
 productImageStyle.textContent = `
   .product-visual {
@@ -29,8 +28,9 @@ productImageStyle.textContent = `
     height: 100%;
     max-width: 100%;
     max-height: 100%;
-    object-fit: contain;
-    padding: 12px;
+    object-fit: cover;
+    object-position: center;
+    padding: 0;
     display: block;
     z-index: 1;
   }
@@ -98,7 +98,6 @@ function renderProducts(category = "الكل") {
       </div>
 
       <h3>${escapeHTML(p.name)}</h3>
-
       <p>${escapeHTML(p.description || "")}</p>
 
       <div class="product-bottom">
@@ -245,7 +244,6 @@ $("#checkoutButton").onclick = () => {
   $("#checkoutDialog").showModal();
 };
 
-// إغلاق نافذة إتمام الطلب
 $("#checkoutDialog").addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
@@ -259,7 +257,6 @@ $("#checkoutDialog").addEventListener("click", event => {
   }
 });
 
-// إرسال الطلب إلى قاعدة البيانات
 $("#checkoutForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -276,7 +273,6 @@ $("#checkoutForm").addEventListener("submit", async event => {
   const form = event.target;
   const submitButton = form.querySelector('[type="submit"]');
   const originalText = submitButton.textContent;
-
   const data = new FormData(form);
 
   const order = {

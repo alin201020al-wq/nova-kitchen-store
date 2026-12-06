@@ -1,12 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
 
 :root {
-  --ink:#1e3028;
-  --muted:#6f7b72;
-  --olive:#536b55;
-  --pale:#eef1e9;
-  --cream:#f8f7f2;
-  --line:#e5e8e0;
+  --ink:#292b22;
+  --muted:#777568;
+  --olive:#65704b;
+  --pale:#eee9dc;
+  --cream:#f7f3e9;
+  --line:#e7dfcf;
   --white:#fff;
 }
 
@@ -112,7 +112,7 @@ nav a {
   align-items:center;
   padding:65px max(8vw,25px);
   gap:6vw;
-  background:linear-gradient(110deg,#f8f7f2 50%,#e9eee5 50%);
+  background:linear-gradient(110deg,#f7f3e9 50%,#e9e2d1 50%);
 }
 
 .eyebrow {
@@ -385,7 +385,7 @@ nav a {
 
 /* About */
 .about {
-  background:#e9eee5;
+  background:#e9e2d1;
   padding:65px max(10vw,25px);
   display:grid;
   grid-template-columns:220px 1fr;

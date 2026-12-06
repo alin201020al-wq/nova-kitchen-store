@@ -1,4 +1,3 @@
-
 const $ = s => document.querySelector(s);
 const money = n => `${Number(n).toLocaleString("ar-SA")} ر.س`;
 
@@ -10,6 +9,46 @@ const supabaseClient = window.supabase?.createClient(
 
 let products = [];
 let cart = [];
+
+// تنسيق الصور داخل بطاقات المنتجات
+const productImageStyle = document.createElement("style");
+productImageStyle.textContent = `
+  .product-visual {
+    height: 190px !important;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+
+  .product-visual .product-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    padding: 12px;
+    display: block;
+    z-index: 1;
+  }
+
+  .product-visual span {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+  }
+
+  @media(max-width:420px) {
+    .product-visual {
+      height: 145px !important;
+    }
+  }
+`;
+document.head.appendChild(productImageStyle);
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -54,11 +93,14 @@ function renderProducts(category = "الكل") {
       <div class="product-visual">
         <span>${escapeHTML(p.category)}</span>
         ${p.image_url
-          ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" style="width:100%;height:100%;object-fit:contain;">`
+          ? `<img class="product-image" src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`
           : productIcon(p.category)}
       </div>
+
       <h3>${escapeHTML(p.name)}</h3>
+
       <p>${escapeHTML(p.description || "")}</p>
+
       <div class="product-bottom">
         <strong class="price">${money(p.price)}</strong>
         <button class="add-button" data-add="${escapeHTML(p.id)}">
@@ -203,7 +245,7 @@ $("#checkoutButton").onclick = () => {
   $("#checkoutDialog").showModal();
 };
 
-// إصلاح زر X لإغلاق نافذة إتمام الطلب
+// إغلاق نافذة إتمام الطلب
 $("#checkoutDialog").addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;

@@ -1,4 +1,3 @@
-
 const config = window.NOVA_CONFIG;
 
 const supabaseClient = window.supabase.createClient(
@@ -8,7 +7,7 @@ const supabaseClient = window.supabase.createClient(
 
 const $ = selector => document.querySelector(selector);
 const BUCKET = "products-images";
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 20 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const loginForm = $("#loginForm");
@@ -61,7 +60,7 @@ function renderDashboard() {
         >
 
         <p id="imageMessage" style="color:#666;">
-          اختر صورة بحجم لا يتجاوز 5 ميجابايت.
+          اختر صورة بحجم لا يتجاوز 20 ميجابايت.
         </p>
 
         <img
@@ -108,7 +107,7 @@ async function uploadProductImage(file) {
   }
 
   if (file.size > MAX_IMAGE_SIZE) {
-    throw new Error("حجم الصورة أكبر من 5 ميجابايت.");
+    throw new Error("حجم الصورة أكبر من 20 ميجابايت.");
   }
 
   const extension = {
@@ -206,12 +205,12 @@ async function loadOrders() {
       <p><strong>المدينة:</strong> ${escapeHTML(order.city)}</p>
       <p><strong>العنوان:</strong> ${escapeHTML(order.address)}</p>
       <p><strong>الملاحظات:</strong> ${escapeHTML(order.notes || "لا توجد")}</p>
-      <p><strong>الإجمالي:</strong> ${Number(order.total_amount).toLocaleString("ar-SA")} ر.س</p>
+      <p><strong>الإجمالي:</strong> ${Number(order.total_amount || 0).toLocaleString("ar-SA")} ر.س</p>
       <p><strong>التاريخ:</strong> ${formatDate(order.created_at)}</p>
 
       <h4>المنتجات</h4>
       ${(Array.isArray(order.items) ? order.items : []).map(item => `
-        <p>${escapeHTML(item.name)} × ${escapeHTML(item.quantity)}</p>
+        <p>${escapeHTML(item.name || "منتج")} × ${escapeHTML(item.quantity)}</p>
       `).join("")}
 
       <label>حالة الطلب</label>
@@ -230,7 +229,17 @@ async function loadOrders() {
         `).join("")}
       </select>
 
-      <button type="button" data-save-status="${escapeHTML(order.id)}">حفظ الحالة</button>
+      <button type="button" data-save-status="${escapeHTML(order.id)}">
+        حفظ الحالة
+      </button>
+
+      <button
+        type="button"
+        data-delete-order="${escapeHTML(order.id)}"
+        style="background:#b42318;margin-top:10px;"
+      >
+        حذف الطلب
+      </button>
     </article>
   `).join("");
 }
@@ -242,7 +251,7 @@ function resetProductForm() {
   $("#productSubmit").textContent = "إضافة المنتج";
   $("#cancelEdit").style.display = "none";
   $("#productMessage").textContent = "";
-  $("#imageMessage").textContent = "اختر صورة بحجم لا يتجاوز 5 ميجابايت.";
+  $("#imageMessage").textContent = "اختر صورة بحجم لا يتجاوز 20 ميجابايت.";
   $("#imagePreview").style.display = "none";
   $("#imagePreview").removeAttribute("src");
 }
@@ -306,7 +315,7 @@ adminContent.addEventListener("change", event => {
   }
 
   if (file.size > MAX_IMAGE_SIZE) {
-    message.textContent = "حجم الصورة أكبر من 5 ميجابايت.";
+    message.textContent = "حجم الصورة أكبر من 20 ميجابايت.";
     event.target.value = "";
     preview.style.display = "none";
     return;
@@ -376,6 +385,7 @@ adminContent.addEventListener("submit", async event => {
 adminContent.addEventListener("click", async event => {
   const editButton = event.target.closest("[data-edit-product]");
   const deleteButton = event.target.closest("[data-delete-product]");
+  const deleteOrderButton = event.target.closest("[data-delete-order]");
   const statusButton = event.target.closest("[data-save-status]");
 
   if (event.target.id === "cancelEdit") {
@@ -417,6 +427,34 @@ adminContent.addEventListener("click", async event => {
 
     alert("تم حذف المنتج.");
     await loadProducts();
+    return;
+  }
+
+  if (deleteOrderButton) {
+    const confirmed = confirm(
+      "هل أنت متأكد من حذف هذا الطلب نهائياً؟ لا يمكن التراجع عن الحذف."
+    );
+
+    if (!confirmed) return;
+
+    deleteOrderButton.disabled = true;
+    deleteOrderButton.textContent = "جاري الحذف...";
+
+    const { error } = await supabaseClient
+      .from("orders")
+      .delete()
+      .eq("id", deleteOrderButton.dataset.deleteOrder);
+
+    if (error) {
+      console.error(error);
+      alert("تعذر حذف الطلب. تحقق من صلاحيات الحذف في قاعدة البيانات.");
+      deleteOrderButton.disabled = false;
+      deleteOrderButton.textContent = "حذف الطلب";
+      return;
+    }
+
+    alert("تم حذف الطلب بنجاح.");
+    await loadOrders();
     return;
   }
 

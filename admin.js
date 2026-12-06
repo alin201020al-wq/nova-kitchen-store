@@ -14,8 +14,7 @@ const loginForm = $("#loginForm");
 const loginMessage = $("#loginMessage");
 const dashboard = $("#dashboard");
 const adminContent = $("#adminContent");
-
-let currentSection = "products";
+let currentSection = "viewProducts";
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -36,37 +35,105 @@ function formatDate(value) {
   return new Date(value).toLocaleString("ar-SA");
 }
 
+/* =========================
+   لوحة التحكم والأقسام
+========================= */
+
 function renderDashboard() {
   adminContent.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;">
-      <button type="button" id="showProducts">إدارة المنتجات</button>
+      <button type="button" id="showProducts">المنتجات</button>
+      <button type="button" id="showManageProducts">إدارة المنتجات</button>
       <button type="button" id="showOrders">طلبات العملاء</button>
     </div>
 
     <div id="sectionContent"></div>
   `;
 
-  $("#showProducts").addEventListener("click", () => showSection("products"));
+  $("#showProducts").addEventListener("click", () => showSection("viewProducts"));
+  $("#showManageProducts").addEventListener("click", () => showSection("manageProducts"));
   $("#showOrders").addEventListener("click", () => showSection("orders"));
 
-  showSection("products");
+  showSection("viewProducts");
 }
 
 function showSection(section) {
   currentSection = section;
 
-  $("#showProducts").style.background =
-    section === "products" ? "#16803c" : "#777";
+  const buttons = {
+    viewProducts: $("#showProducts"),
+    manageProducts: $("#showManageProducts"),
+    orders: $("#showOrders")
+  };
 
-  $("#showOrders").style.background =
-    section === "orders" ? "#16803c" : "#777";
+  Object.entries(buttons).forEach(([key, button]) => {
+    button.style.background = key === section ? "#16803c" : "#777";
+  });
 
-  if (section === "products") {
+  if (section === "viewProducts") {
+    renderProductsViewSection();
+  } else if (section === "manageProducts") {
     renderProductsSection();
   } else {
     renderOrdersSection();
   }
 }
+
+/* =========================
+   قسم عرض المنتجات فقط
+========================= */
+
+function renderProductsViewSection() {
+  $("#sectionContent").innerHTML = `
+    <section style="margin:20px 0;">
+      <h2>المنتجات</h2>
+      <div id="productsViewList">جاري تحميل المنتجات...</div>
+    </section>
+  `;
+
+  loadProductsView();
+}
+
+async function loadProductsView() {
+  const container = $("#productsViewList");
+  if (!container) return;
+
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    container.innerHTML = "<p>تعذر تحميل المنتجات.</p>";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML = "<p>لا توجد منتجات.</p>";
+    return;
+  }
+
+  container.innerHTML = data.map(product => `
+    <article style="border:1px solid #ddd;border-radius:12px;padding:14px;margin:12px 0;">
+      ${product.image_url ? `
+        <img
+          src="${escapeHTML(product.image_url)}"
+          alt="${escapeHTML(product.name)}"
+          style="width:110px;height:110px;object-fit:cover;border-radius:10px;"
+        >
+      ` : ""}
+      <h3>${escapeHTML(product.name)}</h3>
+      <p>القسم: ${escapeHTML(product.category)}</p>
+      <p>السعر: ${Number(product.price).toLocaleString("ar-SA")} ر.س</p>
+      <p>الحالة: ${product.is_active ? "ظاهر في المتجر" : "مخفي"}</p>
+    </article>
+  `).join("");
+}
+
+/* =========================
+   قسم إدارة المنتجات
+========================= */
 
 function renderProductsSection() {
   $("#sectionContent").innerHTML = `
@@ -115,7 +182,12 @@ function renderProductsSection() {
         </label>
 
         <button type="submit" id="productSubmit">إضافة المنتج</button>
-        <button type="button" id="cancelEdit" style="display:none;background:#777;">
+
+        <button
+          type="button"
+          id="cancelEdit"
+          style="display:none;background:#777;"
+        >
           إلغاء التعديل
         </button>
 
@@ -129,6 +201,10 @@ function renderProductsSection() {
   loadProducts();
 }
 
+/* =========================
+   قسم طلبات العملاء
+========================= */
+
 function renderOrdersSection() {
   $("#sectionContent").innerHTML = `
     <section style="margin:20px 0;">
@@ -139,6 +215,10 @@ function renderOrdersSection() {
 
   loadOrders();
 }
+
+/* =========================
+   رفع صور المنتجات
+========================= */
 
 async function uploadProductImage(file) {
   if (!ALLOWED_TYPES.includes(file.type)) {
@@ -176,6 +256,10 @@ async function uploadProductImage(file) {
   return data.publicUrl;
 }
 
+/* =========================
+   تحميل المنتجات للإدارة
+========================= */
+
 async function loadProducts() {
   const container = $("#productsList");
   if (!container) return;
@@ -210,13 +294,27 @@ async function loadProducts() {
       <p>القسم: ${escapeHTML(product.category)}</p>
       <p>السعر: ${Number(product.price).toLocaleString("ar-SA")} ر.س</p>
       <p>الحالة: ${product.is_active ? "ظاهر في المتجر" : "مخفي"}</p>
-      <button type="button" data-edit-product="${escapeHTML(product.id)}">تعديل</button>
-      <button type="button" data-delete-product="${escapeHTML(product.id)}" style="background:#b42318;">حذف</button>
+
+      <button type="button" data-edit-product="${escapeHTML(product.id)}">
+        تعديل
+      </button>
+
+      <button
+        type="button"
+        data-delete-product="${escapeHTML(product.id)}"
+        style="background:#b42318;"
+      >
+        حذف
+      </button>
     </article>
   `).join("");
 
   container.dataset.products = JSON.stringify(data);
 }
+
+/* =========================
+   تحميل طلبات العملاء
+========================= */
 
 async function loadOrders() {
   const container = $("#ordersList");
@@ -250,13 +348,17 @@ async function loadOrders() {
       <p><strong>التاريخ:</strong> ${formatDate(order.created_at)}</p>
 
       <h4>المنتجات</h4>
+
       ${(Array.isArray(order.items) ? order.items : []).map(item => `
         <p>${escapeHTML(item.name || "منتج")} × ${escapeHTML(item.quantity)}</p>
       `).join("")}
 
       <label>حالة الطلب</label>
-      <select data-status="${escapeHTML(order.id)}"
-        style="display:block;width:100%;padding:12px;margin:8px 0;">
+
+      <select
+        data-status="${escapeHTML(order.id)}"
+        style="display:block;width:100%;padding:12px;margin:8px 0;"
+      >
         ${["new", "processing", "shipped", "completed", "cancelled"].map(status => `
           <option value="${status}" ${order.status === status ? "selected" : ""}>
             ${({
@@ -285,6 +387,10 @@ async function loadOrders() {
   `).join("");
 }
 
+/* =========================
+   إعادة ضبط نموذج المنتج
+========================= */
+
 function resetProductForm() {
   $("#productForm").reset();
   $("#productId").value = "";
@@ -296,6 +402,10 @@ function resetProductForm() {
   $("#imagePreview").style.display = "none";
   $("#imagePreview").removeAttribute("src");
 }
+
+/* =========================
+   التحقق من صلاحية المدير
+========================= */
 
 async function checkAdmin(user) {
   const { data, error } = await supabaseClient
@@ -313,8 +423,13 @@ async function checkAdmin(user) {
   loginForm.classList.add("hidden");
   dashboard.classList.remove("hidden");
   renderDashboard();
+
   return true;
 }
+
+/* =========================
+   تسجيل الدخول
+========================= */
 
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -338,6 +453,10 @@ loginForm.addEventListener("submit", async event => {
 
   await checkAdmin(data.user);
 });
+
+/* =========================
+   معاينة صورة المنتج
+========================= */
 
 adminContent.addEventListener("change", event => {
   if (event.target.id !== "productFile") return;
@@ -367,6 +486,10 @@ adminContent.addEventListener("change", event => {
   message.textContent = "تم اختيار الصورة، وستُرفع عند حفظ المنتج.";
 });
 
+/* =========================
+   إضافة وتعديل المنتجات
+========================= */
+
 adminContent.addEventListener("submit", async event => {
   if (event.target.id !== "productForm") return;
 
@@ -386,7 +509,12 @@ adminContent.addEventListener("submit", async event => {
     updated_at: new Date().toISOString()
   };
 
-  if (!product.name || !product.category || !Number.isFinite(product.price) || product.price < 0) {
+  if (
+    !product.name ||
+    !product.category ||
+    !Number.isFinite(product.price) ||
+    product.price < 0
+  ) {
     $("#productMessage").textContent = "تحقق من اسم المنتج والقسم والسعر.";
     return;
   }
@@ -417,11 +545,16 @@ adminContent.addEventListener("submit", async event => {
   } catch (error) {
     console.error(error);
     $("#productMessage").textContent = error.message || "حدث خطأ أثناء الحفظ.";
+
   } finally {
     button.disabled = false;
     button.textContent = productId ? "حفظ التعديل" : "إضافة المنتج";
   }
 });
+
+/* =========================
+   أزرار التعديل والحذف والطلبات
+========================= */
 
 adminContent.addEventListener("click", async event => {
   const editButton = event.target.closest("[data-edit-product]");
@@ -436,7 +569,11 @@ adminContent.addEventListener("click", async event => {
 
   if (editButton) {
     const products = JSON.parse($("#productsList").dataset.products || "[]");
-    const product = products.find(item => item.id === editButton.dataset.editProduct);
+
+    const product = products.find(
+      item => item.id === editButton.dataset.editProduct
+    );
+
     if (!product) return;
 
     $("#productId").value = product.id;
@@ -446,8 +583,10 @@ adminContent.addEventListener("click", async event => {
     $("#productImage").value = product.image_url || "";
     $("#productDescription").value = product.description || "";
     $("#productActive").checked = product.is_active;
+
     $("#productSubmit").textContent = "حفظ التعديل";
     $("#cancelEdit").style.display = "inline-block";
+
     $("#productForm").scrollIntoView({ behavior: "smooth" });
     return;
   }
@@ -521,14 +660,24 @@ adminContent.addEventListener("click", async event => {
   }
 });
 
+/* =========================
+   تسجيل الخروج
+========================= */
+
 $("#logoutButton").addEventListener("click", async () => {
   await supabaseClient.auth.signOut();
+
   dashboard.classList.add("hidden");
   loginForm.classList.remove("hidden");
   loginForm.reset();
   adminContent.innerHTML = "";
+
   showMessage("تم تسجيل الخروج.", false);
 });
+
+/* =========================
+   استعادة جلسة المدير
+========================= */
 
 async function restoreSession() {
   const { data } = await supabaseClient.auth.getSession();

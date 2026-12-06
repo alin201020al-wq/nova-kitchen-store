@@ -69,12 +69,13 @@ function toast(message) {
 
 function productIcon(category) {
   const icons = {
-    "الطبخ": "🥄",
-    "التخزين": "🥫",
-    "التنظيم": "▤",
-    "التحضير": "🥕"
+    "الإضاءة": "🔦",
+    "الأثاث": "🏕️",
+    "القهوة والضيافة": "☕",
+    "الحقائب والتنظيم": "🎒",
+    "أدوات الرحلات": "🧭"
   };
-  return icons[category] || "🍽️";
+  return icons[category] || "🏕️";
 }
 
 function renderProducts(category = "الكل") {

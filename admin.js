@@ -31,7 +31,7 @@ function showMessage(message, isError = true) {
 }
 
 function formatDate(value) {
-  return new Date(value).toLocaleString("ar-SA");
+  return new Date(value).toLocaleString("ar-SA-u-ca-gregory");
 }
 
 /* =========================

@@ -290,7 +290,7 @@ async function loadOrders() {
       <h4>المنتجات</h4>
 
       ${(Array.isArray(order.items) ? order.items : []).map(item => `
-        <p>${escapeHTML(item.name || "منتج")} × ${escapeHTML(item.quantity)}</p>
+        <p>${escapeHTML(item.name || "منتج")} × ${escapeHTML(item.quantity)}${Number.isFinite(Number(item.price)) ? " | " + Number(item.price).toLocaleString("ar-SA") + " ر.س للقطعة | الإجمالي: " + (Number(item.price) * Number(item.quantity)).toLocaleString("ar-SA") + " ر.س" : ""}</p>
       `).join("")}
 
       <label>حالة الطلب</label>

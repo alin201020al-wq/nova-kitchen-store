@@ -276,16 +276,27 @@ $("#checkoutForm").addEventListener("submit", async event => {
   const originalText = submitButton.textContent;
   const data = new FormData(form);
 
+  const orderItems = cart.map(item => ({
+    product_id: item.id,
+    name: item.name,
+    price: Number(item.price),
+    quantity: item.qty
+  }));
+
+  const orderTotal = orderItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+
   const order = {
     customer_name: String(data.get("name") || "").trim(),
     customer_phone: String(data.get("phone") || "").trim(),
     city: String(data.get("city") || "").trim(),
     address: String(data.get("address") || "").trim(),
     notes: String(data.get("notes") || "").trim() || null,
-    items: cart.map(item => ({
-      product_id: item.id,
-      quantity: item.qty
-    }))
+    items: orderItems,
+    total_amount: orderTotal,
+    status: "new"
   };
 
   submitButton.disabled = true;

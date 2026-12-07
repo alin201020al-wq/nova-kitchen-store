@@ -776,3 +776,23 @@ dialog input,dialog textarea,dialog select {
 
 
 }
+
+
+/* Smooth add-to-cart arrival feedback */
+.cart-button {
+  transform-origin:center;
+  transition:transform .22s ease, box-shadow .22s ease;
+}
+.cart-button.cart-arrival {
+  animation:cart-arrival .48s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 0 0 5px rgba(101,112,75,.16);
+}
+@keyframes cart-arrival {
+  0% { transform:scale(1); }
+  45% { transform:scale(1.13); }
+  75% { transform:scale(.96); }
+  100% { transform:scale(1); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .cart-button.cart-arrival { animation:none; }
+}

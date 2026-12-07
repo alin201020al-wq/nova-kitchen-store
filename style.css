@@ -665,19 +665,27 @@ dialog input,dialog textarea,dialog select {
   }
 
   .hero {
-    min-height:680px;
-    padding:54px 20px;
-    justify-content:flex-start;
-    background:
-      linear-gradient(270deg,rgba(12,18,14,.84) 0%,rgba(12,18,14,.58) 58%,rgba(12,18,14,.18) 100%),
-      url("nova-camp-hero.jpg.jpeg") 82% center / auto 100% no-repeat;
+    min-height:720px;
+    padding:300px 18px 38px;
+    align-items:flex-end;
+    justify-content:center;
+    background-color:#182019;
+    background-image:
+      linear-gradient(180deg,rgba(13,20,15,.02) 0%,rgba(13,20,15,.08) 38%,rgba(13,20,15,.9) 72%,#182019 100%),
+      url("nova-camp-hero.jpg.jpeg");
+    background-position:center top,center top;
+    background-size:100% 100%,100% auto;
+    background-repeat:no-repeat;
   }
 
   .hero-copy {
-    padding:26px 20px;
-    background:linear-gradient(270deg,rgba(18,25,19,.5),rgba(18,25,19,.12));
-    border:1px solid rgba(255,255,255,.12);
+    width:100%;
+    max-width:560px;
+    padding:22px 20px;
+    background:rgba(18,25,19,.48);
+    border:1px solid rgba(255,255,255,.16);
     border-radius:14px;
+    backdrop-filter:blur(3px);
   }
 
   .hero .eyebrow {

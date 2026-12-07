@@ -177,16 +177,16 @@ function animateProductToCart(button) {
     { transform: `translate(${dx * .58}px,${dy * .58}px) scale(.62)`, opacity: .95, offset: .68 },
     { transform: `translate(${dx}px,${dy}px) scale(.12)`, opacity: 0, borderRadius: "50%" }
   ], {
-    duration: 720,
-    easing: "cubic-bezier(.22,.78,.25,1)",
+    duration: 1450,
+    easing: "cubic-bezier(.18,.72,.22,1)",
     fill: "forwards"
   });
 
   animation.onfinish = () => flyer.remove();
   cartTarget.classList.remove("cart-arrival");
   void cartTarget.offsetWidth;
-  window.setTimeout(() => cartTarget.classList.add("cart-arrival"), 560);
-  window.setTimeout(() => cartTarget.classList.remove("cart-arrival"), 1050);
+  window.setTimeout(() => cartTarget.classList.add("cart-arrival"), 1250);
+  window.setTimeout(() => cartTarget.classList.remove("cart-arrival"), 1850);
 }
 
 function renderCart() {

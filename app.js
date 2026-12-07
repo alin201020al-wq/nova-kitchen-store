@@ -142,6 +142,53 @@ async function loadProducts() {
   renderProducts();
 }
 
+function animateProductToCart(button) {
+  const cartTarget = $("#openCart");
+  const source = button.closest(".product-card")?.querySelector(".product-image")
+    || button.closest(".product-card")?.querySelector(".product-visual");
+  if (!source || !cartTarget || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const from = source.getBoundingClientRect();
+  const to = cartTarget.getBoundingClientRect();
+  const flyer = source.cloneNode(true);
+  flyer.removeAttribute("id");
+  flyer.setAttribute("aria-hidden", "true");
+  Object.assign(flyer.style, {
+    position: "fixed",
+    left: from.left + "px",
+    top: from.top + "px",
+    width: from.width + "px",
+    height: from.height + "px",
+    margin: "0",
+    zIndex: "9999",
+    pointerEvents: "none",
+    objectFit: "cover",
+    borderRadius: "12px",
+    boxShadow: "0 14px 35px rgba(0,0,0,.24)",
+    transformOrigin: "center center",
+    willChange: "transform, opacity"
+  });
+  document.body.appendChild(flyer);
+
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+  const animation = flyer.animate([
+    { transform: "translate(0,0) scale(1)", opacity: 1, borderRadius: "12px" },
+    { transform: `translate(${dx * .58}px,${dy * .58}px) scale(.62)`, opacity: .95, offset: .68 },
+    { transform: `translate(${dx}px,${dy}px) scale(.12)`, opacity: 0, borderRadius: "50%" }
+  ], {
+    duration: 720,
+    easing: "cubic-bezier(.22,.78,.25,1)",
+    fill: "forwards"
+  });
+
+  animation.onfinish = () => flyer.remove();
+  cartTarget.classList.remove("cart-arrival");
+  void cartTarget.offsetWidth;
+  window.setTimeout(() => cartTarget.classList.add("cart-arrival"), 560);
+  window.setTimeout(() => cartTarget.classList.remove("cart-arrival"), 1050);
+}
+
 function renderCart() {
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   const total = cart.reduce(
@@ -184,6 +231,8 @@ $("#productGrid").addEventListener("click", event => {
 
   const product = products.find(p => p.id === button.dataset.add);
   if (!product) return;
+
+  animateProductToCart(button);
 
   const oldItem = cart.find(item => item.id === product.id);
 

@@ -122,7 +122,15 @@ async function loadProducts() {
       <h3>${escapeHTML(product.name)}</h3>
       <p>القسم: ${escapeHTML(product.category)}</p>
       <p>السعر: ${Number(product.price).toLocaleString("ar-SA")} ر.س</p>
-      <p>الحالة: ${product.is_active ? "ظاهر في المتجر" : "مخفي"}</p>
+      <p>الحالة: <strong>${product.is_active ? "ظاهر في المتجر" : "مخفي"}</strong></p>
+
+      <button
+        type="button"
+        data-toggle-active="${escapeHTML(product.id)}"
+        style="background:${product.is_active ? "#777" : "#16803c"};"
+      >
+        ${product.is_active ? "إخفاء المنتج" : "إظهار المنتج في المتجر"}
+      </button>
 
       <button type="button" data-edit-product="${escapeHTML(product.id)}">
         تعديل
@@ -431,8 +439,42 @@ adminContent.addEventListener("submit", async event => {
 ========================= */
 
 adminContent.addEventListener("click", async event => {
+  const toggleActiveButton = event.target.closest("[data-toggle-active]");
   const editButton = event.target.closest("[data-edit-product]");
   const deleteButton = event.target.closest("[data-delete-product]");
+
+  if (toggleActiveButton) {
+    const productId = toggleActiveButton.dataset.toggleActive;
+    const products = JSON.parse($("#productsList").dataset.products || "[]");
+    const product = products.find(item => String(item.id) === String(productId));
+
+    if (!product) return;
+
+    toggleActiveButton.disabled = true;
+    toggleActiveButton.textContent = "جاري تحديث الحالة...";
+
+    const { error } = await supabaseClient
+      .from("products")
+      .update({
+        is_active: !product.is_active,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", product.id);
+
+    if (error) {
+      console.error(error);
+      alert("تعذر تحديث حالة المنتج.");
+      toggleActiveButton.disabled = false;
+      toggleActiveButton.textContent = product.is_active
+        ? "إخفاء المنتج"
+        : "إظهار المنتج في المتجر";
+      return;
+    }
+
+    alert(product.is_active ? "تم إخفاء المنتج من المتجر." : "تم إظهار المنتج في المتجر.");
+    await loadProducts();
+    return;
+  }
   const deleteOrderButton = event.target.closest("[data-delete-order]");
   const statusButton = event.target.closest("[data-save-status]");
 

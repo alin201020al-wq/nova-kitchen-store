@@ -89,16 +89,16 @@ nav a {
 
 .cart-button {
   position:relative;
-  min-width:0;
-  height:44px;
-  display:flex;
+  min-width:104px;
+  height:48px;
+  display:inline-flex;
+  flex-direction:row;
   align-items:center;
   justify-content:center;
-  gap:9px;
+  gap:10px;
+  padding:0 5px;
   border:0;
-  border-radius:0;
   background:transparent;
-  padding:0 2px;
   color:var(--ink);
   cursor:pointer;
   font-weight:700;
@@ -106,47 +106,52 @@ nav a {
 }
 
 .cart-button:hover {
-  filter:brightness(.92);
+  transform:translateY(-1px);
+  filter:brightness(.96);
 }
 
 .cart-label {
   font-size:15px;
   line-height:1;
   color:var(--ink);
+  letter-spacing:.1px;
 }
 
 .cart-icon-wrap {
   position:relative;
-  width:38px;
-  height:38px;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
   display:grid;
   place-items:center;
-  border-radius:50%;
-  background:var(--olive);
-  box-shadow:0 3px 9px rgba(41,43,34,.16);
+  border-radius:14px;
+  background:linear-gradient(145deg,#f4efe4 0%,#e8dfcc 100%);
+  border:1px solid rgba(101,112,75,.28);
+  box-shadow:0 3px 9px rgba(41,43,34,.09),inset 0 1px 0 rgba(255,255,255,.85);
 }
 
 .cart-emoji {
-  font-size:25px;
-  line-height:1;
   display:block;
+  font-size:27px;
+  line-height:1;
+  transform:translateY(1px);
 }
 
 .cart-button b {
   position:absolute;
-  top:11px;
+  top:15px;
   left:50%;
   transform:translateX(-50%);
-  min-width:15px;
-  height:15px;
-  padding:0 3px;
+  min-width:13px;
+  height:13px;
+  padding:0 2px;
   display:grid;
   place-items:center;
-  border-radius:50%;
-  background:var(--cream);
-  color:var(--ink);
-  border:1px solid rgba(41,43,34,.18);
-  font-size:9px;
+  border-radius:4px;
+  background:var(--olive);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.85);
+  font-size:8px;
   line-height:1;
   text-align:center;
   font-weight:700;

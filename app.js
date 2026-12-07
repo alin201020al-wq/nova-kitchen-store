@@ -199,9 +199,16 @@ function renderCart() {
   $("#cartItems").innerHTML = cart.length
     ? cart.map(item => `
       <div class="cart-row">
-        <div>
-          <strong>${escapeHTML(item.name)}</strong>
-          <small>${money(item.price)} للقطعة</small>
+        <div class="cart-item-info">
+          <div class="cart-item-thumb">
+            ${item.image_url
+              ? `<img src="${escapeHTML(item.image_url)}" alt="${escapeHTML(item.name)}" loading="lazy">`
+              : productIcon(item.category)}
+          </div>
+          <div class="cart-item-copy">
+            <strong>${escapeHTML(item.name)}</strong>
+            <small>${money(item.price)} للقطعة</small>
+          </div>
         </div>
         <div class="qty">
           <button data-dec="${escapeHTML(item.id)}">−</button>

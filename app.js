@@ -173,20 +173,22 @@ function animateProductToCart(button) {
   const dx = to.left + to.width / 2 - (from.left + from.width / 2);
   const dy = to.top + to.height / 2 - (from.top + from.height / 2);
   const animation = flyer.animate([
-    { transform: "translate(0,0) scale(1)", opacity: 1, borderRadius: "12px" },
-    { transform: `translate(${dx * .58}px,${dy * .58}px) scale(.62)`, opacity: .95, offset: .68 },
-    { transform: `translate(${dx}px,${dy}px) scale(.12)`, opacity: 0, borderRadius: "50%" }
+    { transform: "translate(0,0) rotate(0deg) scale(1)", opacity: 1, borderRadius: "12px" },
+    { transform: `translate(${dx * .22}px,${dy * .18}px) rotate(105deg) scale(.88)`, opacity: 1, offset: .22 },
+    { transform: `translate(${dx * .52}px,${dy * .48}px) rotate(245deg) scale(.68)`, opacity: .98, offset: .52 },
+    { transform: `translate(${dx * .82}px,${dy * .84}px) rotate(390deg) scale(.4)`, opacity: .9, offset: .82 },
+    { transform: `translate(${dx}px,${dy}px) rotate(540deg) scale(.08)`, opacity: 0, borderRadius: "50%" }
   ], {
-    duration: 1450,
-    easing: "cubic-bezier(.18,.72,.22,1)",
+    duration: 1750,
+    easing: "cubic-bezier(.2,.68,.24,1)",
     fill: "forwards"
   });
 
   animation.onfinish = () => flyer.remove();
   cartTarget.classList.remove("cart-arrival");
   void cartTarget.offsetWidth;
-  window.setTimeout(() => cartTarget.classList.add("cart-arrival"), 1250);
-  window.setTimeout(() => cartTarget.classList.remove("cart-arrival"), 1850);
+  window.setTimeout(() => cartTarget.classList.add("cart-arrival"), 1600);
+  window.setTimeout(() => cartTarget.classList.remove("cart-arrival"), 2350);
 }
 
 function renderCart() {

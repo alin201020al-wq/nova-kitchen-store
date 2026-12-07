@@ -115,8 +115,8 @@ nav a {
   overflow:hidden;
   isolation:isolate;
   background:
-    linear-gradient(270deg,rgba(12,18,14,.82) 0%,rgba(12,18,14,.58) 48%,rgba(12,18,14,.16) 100%),
-    url("nova-camp-hero.jpg.jpeg") 58% center / cover no-repeat;
+    linear-gradient(270deg,rgba(15,22,17,.88) 0%,rgba(15,22,17,.66) 42%,rgba(15,22,17,.08) 100%),
+    url("nova-camp-hero.jpg.jpeg") 76% center / cover no-repeat;
 }
 
 .eyebrow {
@@ -131,6 +131,10 @@ nav a {
   z-index:2;
   max-width:650px;
   text-align:right;
+  padding:30px 34px;
+  border-radius:12px;
+  background:linear-gradient(270deg,rgba(18,25,19,.48),rgba(18,25,19,.08));
+  backdrop-filter:blur(2px);
 }
 
 .hero .eyebrow {
@@ -661,9 +665,24 @@ dialog input,dialog textarea,dialog select {
   }
 
   .hero {
-    min-height:650px;
-    padding:64px 26px;
-    background-position:58% center;
+    min-height:680px;
+    padding:54px 20px;
+    justify-content:flex-start;
+    background:
+      linear-gradient(270deg,rgba(12,18,14,.84) 0%,rgba(12,18,14,.58) 58%,rgba(12,18,14,.18) 100%),
+      url("nova-camp-hero.jpg.jpeg") 82% center / auto 100% no-repeat;
+  }
+
+  .hero-copy {
+    padding:26px 20px;
+    background:linear-gradient(270deg,rgba(18,25,19,.5),rgba(18,25,19,.12));
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:14px;
+  }
+
+  .hero .eyebrow {
+    font-size:11px;
+    padding:7px 11px;
   }
 
   .hero-copy {

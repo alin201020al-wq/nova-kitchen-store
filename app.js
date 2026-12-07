@@ -274,6 +274,8 @@ $("#checkoutForm").addEventListener("submit", async event => {
   const form = event.target;
   const submitButton = form.querySelector('[type="submit"]');
   const originalText = submitButton.textContent;
+  const message = $("#checkoutMessage");
+  if (message) message.textContent = "";
   const data = new FormData(form);
 
   const orderItems = cart.map(item => ({
@@ -318,7 +320,9 @@ $("#checkoutForm").addEventListener("submit", async event => {
 
   } catch (error) {
     console.error("Order error:", error);
-    toast("لم يتم إرسال الطلب. حاول مرة أخرى.");
+    const detail = error?.message ? String(error.message) : "خطأ غير معروف";
+    if (message) message.textContent = "تعذر إرسال الطلب: " + detail;
+    toast("لم يتم إرسال الطلب. راجع الرسالة داخل النافذة.");
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = originalText;

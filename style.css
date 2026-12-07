@@ -106,13 +106,17 @@ nav a {
 
 /* Hero */
 .hero {
-  min-height:540px;
-  display:grid;
-  grid-template-columns:1fr 1fr;
+  min-height:620px;
+  display:flex;
   align-items:center;
-  padding:65px max(8vw,25px);
-  gap:6vw;
-  background:linear-gradient(110deg,#f7f3e9 50%,#e9e2d1 50%);
+  justify-content:flex-start;
+  padding:80px max(8vw,25px);
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    linear-gradient(90deg,rgba(15,22,17,.78) 0%,rgba(15,22,17,.55) 48%,rgba(15,22,17,.18) 100%),
+    url("nova-camp-hero.jpg.jpeg") center 48% / cover no-repeat;
 }
 
 .eyebrow {
@@ -122,19 +126,31 @@ nav a {
   letter-spacing:1px;
 }
 
+.hero-copy {
+  position:relative;
+  z-index:2;
+  max-width:650px;
+}
+
 .hero h1 {
   font-size:clamp(38px,5vw,66px);
   line-height:1.35;
   margin:18px 0;
-  color:var(--ink);
+  color:#fff;
 }
 
 .hero h1 em {
   font-style:normal;
-  color:var(--olive);
+  color:#d9e3c9;
 }
 
-.hero-copy>p,.about p {
+.hero-copy>p {
+  color:rgba(255,255,255,.9);
+  line-height:2;
+  max-width:470px;
+}
+
+.about p {
   color:var(--muted);
   line-height:2;
   max-width:470px;
@@ -154,24 +170,18 @@ nav a {
 
 .hero-note {
   margin-top:30px;
-  color:var(--muted);
+  color:rgba(255,255,255,.85);
   font-size:12px;
 }
 
 .hero-note span {
-  color:var(--olive);
+  color:#d9e3c9;
   font-size:18px;
   margin-left:8px;
 }
 
 .hero-art {
-  min-height:370px;
-  position:relative;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-  border-radius:8px;
+  display:none;
 }
 
 .hero-banner {
@@ -632,13 +642,13 @@ dialog input,dialog textarea,dialog select {
   }
 
   .hero {
-    grid-template-columns:1fr;
+    min-height:560px;
     padding-top:50px;
+    padding-bottom:50px;
+    background-position:center;
   }
 
-  .hero-art {
-    height:290px;
-  }
+
 
   .art-circle {
     width:190px;
@@ -700,7 +710,5 @@ dialog input,dialog textarea,dialog select {
     padding:8px;
   }
 
-  .hero-art {
-    height:250px;
-  }
+
 }

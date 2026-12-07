@@ -843,3 +843,15 @@ dialog input,dialog textarea,dialog select {
 .cart-item-copy strong {
   line-height:1.45;
 }
+
+
+/* NOVA MAJLIS brand refresh */
+.hero {
+  background:
+    linear-gradient(270deg,rgba(31,24,17,.92) 0%,rgba(57,42,27,.78) 48%,rgba(57,42,27,.30) 100%),
+    radial-gradient(ellipse at 78% 45%, #9a7750 0%, #59432e 42%, #292b22 100%) !important;
+}
+.hero-art { display:none !important; }
+.hero-copy { max-width:720px; }
+.hero h1 em { color:#e4c79b; }
+.hero .eyebrow { background:rgba(112,82,48,.42); }

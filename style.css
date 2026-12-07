@@ -357,28 +357,32 @@ nav a {
 }
 
 .product-card {
-  background:#fff;
-  border:1px solid var(--line);
+  position:relative;
+  background:linear-gradient(180deg,#fff 0%,#fdfcf9 100%);
+  border:1px solid #e5dece;
+  border-radius:16px;
   padding:12px;
-  transition:.2s;
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
   min-width:0;
+  overflow:hidden;
 }
-
 .product-card:hover {
-  transform:translateY(-4px);
-  box-shadow:0 14px 30px #1e30280c;
+  transform:translateY(-5px);
+  border-color:#c9cdb9;
+  box-shadow:0 16px 34px rgba(41,43,34,.10);
 }
 
 /* Product image container */
 .product-visual {
   height:190px;
   width:100%;
-  background:var(--pale);
+  background:linear-gradient(145deg,#f4f0e6,#e9e4d8);
   display:grid;
   place-items:center;
   font-size:64px;
   position:relative;
   overflow:hidden;
+  border-radius:11px;
 }
 
 /* Product image sizing */
@@ -397,22 +401,26 @@ nav a {
   top:10px;
   right:10px;
   font-size:10px;
-  background:#fff;
-  padding:5px 9px;
+  background:rgba(255,255,255,.94);
+  padding:6px 10px;
   color:var(--olive);
+  border:1px solid rgba(101,112,75,.15);
+  border-radius:20px;
   z-index:2;
 }
 
 .product-card h3 {
   font-size:16px;
-  margin:15px 0 5px;
+  margin:16px 2px 5px;
+  line-height:1.6;
 }
 
 .product-card p {
   font-size:12px;
   color:var(--muted);
-  min-height:38px;
-  line-height:1.8;
+  min-height:42px;
+  line-height:1.9;
+  margin:0 2px;
 }
 
 .product-bottom {
@@ -420,20 +428,28 @@ nav a {
   align-items:center;
   justify-content:space-between;
   margin-top:15px;
+  gap:8px;
 }
-
 .price {
   font-weight:700;
+  color:var(--olive);
+  font-size:15px;
 }
 
 .add-button {
   border:0;
   background:var(--olive);
   color:#fff;
-  padding:9px 13px;
+  padding:10px 14px;
   cursor:pointer;
-  border-radius:2px;
+  border-radius:9px;
   font-size:12px;
+  font-weight:600;
+  transition:background .2s ease,transform .2s ease;
+}
+.add-button:hover {
+  background:#4e5939;
+  transform:translateY(-1px);
 }
 
 /* About */
@@ -680,9 +696,9 @@ dialog input,dialog textarea,dialog select {
     background-color:#182019;
     background-image:
       linear-gradient(180deg,rgba(13,20,15,.02) 0%,rgba(13,20,15,.08) 38%,rgba(13,20,15,.9) 72%,#182019 100%),
-      url("nova-camp-hero.jpg.jpeg");
-    background-position:center top,center top;
-    background-size:100% 100%,100% auto;
+      linear-gradient(145deg,#303b2b 0%,#48533a 52%,#222b22 100%);
+    background-position:center;
+    background-size:cover;
     background-repeat:no-repeat;
   }
 

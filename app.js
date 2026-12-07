@@ -146,7 +146,7 @@ function animateProductToCart(button) {
   const cartTarget = $("#openCart");
   const icon = cartTarget?.querySelector(".cart-icon-wrap");
   const count = $("#cartCount");
-  if (!cartTarget || !icon || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!cartTarget || !icon) return;
 
   icon.classList.remove("cart-confirm");
   count?.classList.remove("count-pop");

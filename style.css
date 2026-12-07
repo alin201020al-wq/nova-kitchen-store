@@ -88,75 +88,27 @@ nav a {
 }
 
 .cart-button {
-  position:relative;
-  min-width:104px;
-  height:48px;
-  display:inline-flex;
-  flex-direction:row;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  padding:0 5px;
-  border:0;
-  background:transparent;
-  color:var(--ink);
-  cursor:pointer;
-  font-weight:700;
-  transition:transform .22s ease,filter .2s ease;
+  position:relative; min-width:104px; height:48px;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  padding:0 5px; border:0; background:transparent; color:var(--ink);
+  cursor:pointer; font-weight:700; transition:transform .22s ease,filter .2s ease;
 }
-
-.cart-button:hover {
-  transform:translateY(-1px);
-  filter:brightness(.96);
-}
-
-.cart-label {
-  font-size:15px;
-  line-height:1;
-  color:var(--ink);
-  letter-spacing:.1px;
-}
-
+.cart-button:hover { transform:translateY(-1px); filter:brightness(.94); }
+.cart-label { font-size:15px; line-height:1; color:var(--ink); }
 .cart-icon-wrap {
-  position:relative;
-  width:42px;
-  height:42px;
-  flex:0 0 42px;
-  display:grid;
-  place-items:center;
-  border-radius:14px;
-  background:linear-gradient(145deg,#f4efe4 0%,#e8dfcc 100%);
-  border:1px solid rgba(101,112,75,.28);
-  box-shadow:0 3px 9px rgba(41,43,34,.09),inset 0 1px 0 rgba(255,255,255,.85);
+  position:relative; width:42px; height:42px; flex:0 0 42px;
+  display:grid; place-items:center; color:var(--olive);
+  border-radius:13px; background:linear-gradient(145deg,#f5f0e6,#e9e1d2);
+  border:1px solid rgba(101,112,75,.25);
+  box-shadow:0 3px 9px rgba(41,43,34,.08),inset 0 1px 0 rgba(255,255,255,.85);
 }
-
-.cart-emoji {
-  display:block;
-  font-size:27px;
-  line-height:1;
-  transform:translateY(1px);
-}
-
+.cart-svg { width:29px; height:29px; display:block; }
 .cart-button b {
-  position:absolute;
-  top:15px;
-  left:50%;
-  transform:translateX(-50%);
-  min-width:13px;
-  height:13px;
-  padding:0 2px;
-  display:grid;
-  place-items:center;
-  border-radius:4px;
-  background:var(--olive);
-  color:#fff;
-  border:1px solid rgba(255,255,255,.85);
-  font-size:8px;
-  line-height:1;
-  text-align:center;
-  font-weight:700;
-  pointer-events:none;
-  text-shadow:none;
+  position:absolute; top:14px; left:50%; transform:translateX(-50%);
+  min-width:13px; height:13px; padding:0 2px; display:grid; place-items:center;
+  border-radius:4px; background:var(--olive); color:#fff;
+  border:1px solid rgba(255,255,255,.9); font-size:8px; line-height:1;
+  text-align:center; font-weight:700; pointer-events:none; text-shadow:none;
 }
 
 /* Hero */

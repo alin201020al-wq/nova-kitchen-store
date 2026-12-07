@@ -78,10 +78,8 @@ function productIcon(category) {
   return icons[category] || "🏡";
 }
 
-function renderProducts(category = "الكل") {
-  const list = category === "الكل"
-    ? products
-    : products.filter(p => p.category === category);
+function renderProducts() {
+  const list = products;
 
   if (!list.length) {
     $("#productGrid").innerHTML =
@@ -92,7 +90,6 @@ function renderProducts(category = "الكل") {
   $("#productGrid").innerHTML = list.map(p => `
     <article class="product-card">
       <div class="product-visual">
-        <span>${escapeHTML(p.category)}</span>
         ${p.image_url
           ? `<img class="product-image" src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`
           : productIcon(p.category)}
@@ -266,17 +263,6 @@ $("#productGrid").addEventListener("click", event => {
   toast("تمت إضافة المنتج إلى السلة");
 });
 
-$("#filters").addEventListener("click", event => {
-  const button = event.target.closest("[data-category]");
-  if (!button) return;
-
-  document.querySelectorAll(".filter").forEach(item =>
-    item.classList.remove("active")
-  );
-
-  button.classList.add("active");
-  renderProducts(button.dataset.category);
-});
 
 $("#cartItems").addEventListener("click", event => {
   const inc = event.target.closest("[data-inc]");

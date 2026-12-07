@@ -134,10 +134,14 @@ async function loadProducts() {
     return;
   }
 
-  products = (data || []).map(p => ({
-    ...p,
-    price: Number(p.price)
-  }));
+  // Keep coffee/hospitality, incense, and perfume categories off the public storefront.
+  const excludedCategory = /قهوة|ضيافة|بخور|مباخر|عطور/;
+  products = (data || [])
+    .filter(p => !excludedCategory.test(String(p.category || "")))
+    .map(p => ({
+      ...p,
+      price: Number(p.price)
+    }));
 
   renderProducts();
 }

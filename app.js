@@ -154,41 +154,37 @@ function animateProductToCart(button) {
   flyer.removeAttribute("id");
   flyer.setAttribute("aria-hidden", "true");
   Object.assign(flyer.style, {
-    position: "fixed",
-    left: from.left + "px",
-    top: from.top + "px",
-    width: from.width + "px",
-    height: from.height + "px",
-    margin: "0",
-    zIndex: "9999",
-    pointerEvents: "none",
-    objectFit: "cover",
-    borderRadius: "12px",
-    boxShadow: "0 14px 35px rgba(0,0,0,.24)",
-    transformOrigin: "center center",
-    willChange: "transform, opacity"
+    position: "fixed", left: from.left + "px", top: from.top + "px",
+    width: from.width + "px", height: from.height + "px", margin: "0",
+    zIndex: "9999", pointerEvents: "none", objectFit: "cover",
+    borderRadius: "12px", boxShadow: "0 14px 35px rgba(0,0,0,.24)",
+    transformOrigin: "center center", willChange: "transform, opacity, filter"
   });
   document.body.appendChild(flyer);
 
   const dx = to.left + to.width / 2 - (from.left + from.width / 2);
   const dy = to.top + to.height / 2 - (from.top + from.height / 2);
   const animation = flyer.animate([
-    { transform: "translate(0,0) rotate(0deg) scale(1)", opacity: 1, borderRadius: "12px" },
-    { transform: `translate(${dx * .22}px,${dy * .18}px) rotate(5deg) scale(.88)`, opacity: 1, offset: .22 },
-    { transform: `translate(${dx * .52}px,${dy * .48}px) rotate(-7deg) scale(.68)`, opacity: .98, offset: .52 },
-    { transform: `translate(${dx * .82}px,${dy * .84}px) rotate(5deg) scale(.4)`, opacity: .9, offset: .82 },
-    { transform: `translate(${dx}px,${dy}px) rotate(0deg) scale(.08)`, opacity: 0, borderRadius: "50%" }
+    { transform: "translate(0,0) rotate(0deg) scale(1)", opacity: 1, filter: "blur(0px)" },
+    { transform: `translate(${dx * .2 - dy * .035}px,${dy * .16 + dx * .035}px) rotate(4deg) scale(.92)`, opacity: 1, offset: .2 },
+    { transform: `translate(${dx * .48 - dy * .06}px,${dy * .48 + dx * .06}px) rotate(-5deg) scale(.72)`, opacity: .98, offset: .5 },
+    { transform: `translate(${dx * .78 - dy * .025}px,${dy * .82 + dx * .025}px) rotate(3deg) scale(.38)`, opacity: .88, filter: "blur(.4px)", offset: .8 },
+    { transform: `translate(${dx}px,${dy}px) rotate(0deg) scale(.06)`, opacity: 0, filter: "blur(2px)", borderRadius: "50%" }
   ], {
-    duration: 1750,
-    easing: "cubic-bezier(.2,.68,.24,1)",
+    duration: 1850,
+    easing: "cubic-bezier(.18,.62,.22,1)",
     fill: "forwards"
   });
 
-  animation.onfinish = () => flyer.remove();
-  cartTarget.classList.remove("cart-arrival");
+  cartTarget.classList.remove("cart-attract", "cart-arrival");
   void cartTarget.offsetWidth;
-  window.setTimeout(() => cartTarget.classList.add("cart-arrival"), 1600);
-  window.setTimeout(() => cartTarget.classList.remove("cart-arrival"), 2350);
+  cartTarget.classList.add("cart-attract");
+  window.setTimeout(() => {
+    cartTarget.classList.remove("cart-attract");
+    cartTarget.classList.add("cart-arrival");
+  }, 1450);
+  window.setTimeout(() => cartTarget.classList.remove("cart-arrival"), 2300);
+  animation.onfinish = () => flyer.remove();
 }
 
 function renderCart() {

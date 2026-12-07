@@ -97,6 +97,19 @@ function renderProducts() {
 
       <h3>${escapeHTML(p.name)}</h3>
       <p>${escapeHTML(p.description || "")}</p>
+      ${p.id === "c4638fe6-2aa9-422f-b0e4-63e2ab218be5" ? `
+        <label class="variant-picker">
+          <span>اختر اللون</span>
+          <select class="product-variant" aria-label="اختر لون اللوحة">
+            <option value="">اختر اللون</option>
+            <option value="اللون 1">اللون 1</option>
+            <option value="اللون 2">اللون 2</option>
+            <option value="اللون 3">اللون 3</option>
+            <option value="اللون 4">اللون 4</option>
+            <option value="اللون 5">اللون 5</option>
+          </select>
+        </label>
+      ` : ""}
 
       <div class="product-bottom">
         <strong class="price">${money(p.price)}</strong>
@@ -219,13 +232,13 @@ function renderCart() {
           </div>
           <div class="cart-item-copy">
             <strong>${escapeHTML(item.name)}</strong>
-            <small>${money(item.price)} للقطعة</small>
+            <small>${item.variant ? escapeHTML(item.variant) + " · " : ""}${money(item.price)} للقطعة</small>
           </div>
         </div>
         <div class="qty">
-          <button data-dec="${escapeHTML(item.id)}">−</button>
+          <button data-dec="${escapeHTML(item.cartKey || item.id)}">−</button>
           <b>${item.qty}</b>
-          <button data-inc="${escapeHTML(item.id)}">+</button>
+          <button data-inc="${escapeHTML(item.cartKey || item.id)}">+</button>
         </div>
       </div>
     `).join("")
@@ -251,12 +264,22 @@ $("#productGrid").addEventListener("click", event => {
 
   animateProductToCart(button);
 
-  const oldItem = cart.find(item => item.id === product.id);
+  const needsVariant = product.id === "c4638fe6-2aa9-422f-b0e4-63e2ab218be5";
+  const variant = needsVariant
+    ? button.closest(".product-card")?.querySelector(".product-variant")?.value
+    : "";
+  if (needsVariant && !variant) {
+    toast("اختر لون اللوحة أولاً");
+    return;
+  }
+
+  const cartKey = variant ? `${product.id}::${variant}` : product.id;
+  const oldItem = cart.find(item => item.cartKey === cartKey);
 
   if (oldItem) {
     oldItem.qty++;
   } else {
-    cart.push({ ...product, qty: 1 });
+    cart.push({ ...product, variant, cartKey, qty: 1 });
   }
 
   renderCart();
@@ -269,16 +292,16 @@ $("#cartItems").addEventListener("click", event => {
   const dec = event.target.closest("[data-dec]");
 
   if (inc) {
-    const item = cart.find(p => p.id === inc.dataset.inc);
+    const item = cart.find(p => (p.cartKey || p.id) === inc.dataset.inc);
     if (item) item.qty++;
   }
 
   if (dec) {
-    const item = cart.find(p => p.id === dec.dataset.dec);
+    const item = cart.find(p => (p.cartKey || p.id) === dec.dataset.dec);
     if (item) {
       item.qty--;
       if (item.qty <= 0) {
-        cart = cart.filter(p => p.id !== item.id);
+        cart = cart.filter(p => (p.cartKey || p.id) !== (item.cartKey || item.id));
       }
     }
   }
@@ -336,6 +359,7 @@ $("#checkoutForm").addEventListener("submit", async event => {
   const orderItems = cart.map(item => ({
     product_id: item.id,
     name: item.name,
+    variant: item.variant || null,
     price: Number(item.price),
     quantity: item.qty
   }));

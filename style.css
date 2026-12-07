@@ -122,8 +122,9 @@ nav a {
   overflow:hidden;
   isolation:isolate;
   background:
-    linear-gradient(270deg,rgba(15,22,17,.88) 0%,rgba(15,22,17,.66) 42%,rgba(15,22,17,.08) 100%),
-    url("nova-camp-hero.jpg.jpeg") 76% center / cover no-repeat;
+    radial-gradient(ellipse at 18% 50%,rgba(211,196,157,.24) 0 13%,transparent 13.5%),
+    radial-gradient(ellipse at 18% 50%,transparent 0 22%,rgba(211,196,157,.13) 22.3% 22.8%,transparent 23.2%),
+    linear-gradient(115deg,#303b2b 0%,#48533a 48%,#222b22 100%);
 }
 
 .eyebrow {

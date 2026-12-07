@@ -838,12 +838,6 @@ dialog input,dialog textarea,dialog select {
   45% { transform:translateX(-50%) scale(1.45); }
   100% { transform:translateX(-50%) scale(1); }
 }
-@media(prefers-reduced-motion:reduce) {
-  .cart-icon-wrap.cart-confirm,#cartCount.count-pop { animation:none; }
-  .cart-icon-wrap.cart-confirm::after { animation:none; }
-}
-
-
 /* Product thumbnails inside cart rows */
 .cart-row .cart-item-info {
   display:flex;

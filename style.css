@@ -855,3 +855,11 @@ dialog input,dialog textarea,dialog select {
 .hero-copy { max-width:720px; }
 .hero h1 em { color:#e4c79b; }
 .hero .eyebrow { background:rgba(112,82,48,.42); }
+
+
+/* Enlarge Arabic AJA wordmark in the header */
+.site-header .brand small {
+  font-size: 15px;
+  letter-spacing: 0;
+  line-height: 1.3;
+}

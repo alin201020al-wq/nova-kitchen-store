@@ -89,36 +89,59 @@ nav a {
 
 .cart-button {
   position:relative;
-  width:52px;
-  height:48px;
+  min-width:104px;
+  height:46px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:var(--pale);
+  padding:0 13px;
+  color:var(--olive);
+  cursor:pointer;
+  font-weight:700;
+  transition:background .2s,border-color .2s,transform .22s ease,box-shadow .22s ease;
+}
+
+.cart-label {
+  font-size:14px;
+  line-height:1;
+}
+
+.cart-icon-wrap {
+  position:relative;
+  width:32px;
+  height:32px;
   display:grid;
   place-items:center;
-  border:0;
-  background:transparent;
-  padding:0;
-  color:var(--ink);
-  cursor:pointer;
 }
 
 .cart-emoji {
-  font-size:32px;
+  font-size:27px;
   line-height:1;
   display:block;
 }
 
 .cart-button b {
   position:absolute;
-  top:13px;
+  top:12px;
   left:50%;
   transform:translateX(-50%);
-  min-width:15px;
+  min-width:14px;
+  height:14px;
+  padding:0 2px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:var(--olive);
   color:#fff;
-  font-size:11px;
+  font-size:9px;
   line-height:1;
   text-align:center;
   font-weight:700;
   pointer-events:none;
-  text-shadow:0 1px 2px rgba(0,0,0,.7);
 }
 
 /* Hero */

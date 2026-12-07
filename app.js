@@ -144,18 +144,59 @@ async function loadProducts() {
 
 function animateProductToCart(button) {
   const cartTarget = $("#openCart");
-  const icon = cartTarget?.querySelector(".cart-icon-wrap");
+  const cartIcon = cartTarget?.querySelector(".cart-icon-wrap");
+  const productCard = button.closest(".product-card");
+  const productVisual = productCard?.querySelector(".product-visual");
+  if (!cartTarget || !cartIcon || !productVisual) return;
+
+  const from = productVisual.getBoundingClientRect();
+  const to = cartIcon.getBoundingClientRect();
+  if (!from.width || !from.height || !to.width || !to.height) return;
+
+  // Fly a visual copy, leaving the product card itself in place.
+  const flyingProduct = productVisual.cloneNode(true);
+  flyingProduct.querySelector("span")?.remove();
+  Object.assign(flyingProduct.style, {
+    position: "fixed",
+    left: `${from.left}px`,
+    top: `${from.top}px`,
+    width: `${from.width}px`,
+    height: `${from.height}px`,
+    margin: "0",
+    zIndex: "9999",
+    pointerEvents: "none",
+    overflow: "hidden",
+    borderRadius: "12px",
+    transformOrigin: "center center",
+    boxShadow: "0 12px 32px rgba(25,30,20,.20)",
+    willChange: "transform, opacity"
+  });
+  document.body.appendChild(flyingProduct);
+
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+
+  const motion = flyingProduct.animate([
+    { transform: "translate3d(0,0,0) scale(1) rotate(0deg)", opacity: 1, offset: 0 },
+    { transform: `translate3d(${dx * .58}px,${dy * .58 - 42}px,0) scale(.62) rotate(4deg)`, opacity: .92, offset: .62 },
+    { transform: `translate3d(${dx}px,${dy}px,0) scale(.12) rotate(8deg)`, opacity: .08, offset: 1 }
+  ], {
+    duration: 820,
+    easing: "cubic-bezier(.22,.72,.25,1)",
+    fill: "forwards"
+  });
+
+  motion.onfinish = () => flyingProduct.remove();
+  motion.oncancel = () => flyingProduct.remove();
+
+  cartIcon.classList.remove("cart-confirm");
   const count = $("#cartCount");
-  if (!cartTarget || !icon) return;
-
-  icon.classList.remove("cart-confirm");
   count?.classList.remove("count-pop");
-  void icon.offsetWidth;
-  icon.classList.add("cart-confirm");
+  void cartIcon.offsetWidth;
+  cartIcon.classList.add("cart-confirm");
   count?.classList.add("count-pop");
-
-  window.setTimeout(() => icon.classList.remove("cart-confirm"), 520);
-  window.setTimeout(() => count?.classList.remove("count-pop"), 420);
+  window.setTimeout(() => cartIcon.classList.remove("cart-confirm"), 620);
+  window.setTimeout(() => count?.classList.remove("count-pop"), 480);
 }
 function renderCart() {
   const count = cart.reduce((sum, item) => sum + item.qty, 0);

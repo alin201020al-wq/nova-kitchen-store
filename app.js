@@ -181,7 +181,7 @@ function animateProductToCart(button) {
     { transform: `translate3d(${dx * .58}px,${dy * .58 - 42}px,0) scale(.62) rotate(4deg)`, opacity: .92, offset: .62 },
     { transform: `translate3d(${dx}px,${dy}px,0) scale(.12) rotate(8deg)`, opacity: .08, offset: 1 }
   ], {
-    duration: 820,
+    duration: 100,
     easing: "cubic-bezier(.22,.72,.25,1)",
     fill: "forwards"
   });

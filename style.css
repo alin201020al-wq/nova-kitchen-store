@@ -892,3 +892,24 @@ dialog input,dialog textarea,dialog select {
   letter-spacing: 0;
   line-height: 1.3;
 }
+
+
+/* Product variant selector */
+.variant-picker {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin:12px 2px 2px;
+  color:var(--muted);
+  font-size:12px;
+}
+.variant-picker select {
+  width:100%;
+  min-width:0;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#fff;
+  color:var(--ink);
+  outline-color:var(--olive);
+}

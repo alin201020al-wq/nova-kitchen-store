@@ -167,10 +167,10 @@ function animateProductToCart(button) {
   const dy = to.top + to.height / 2 - (from.top + from.height / 2);
   const animation = flyer.animate([
     { transform: "perspective(900px) translate(0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)", opacity: 1, clipPath: "inset(0% 0% 0% 0%)" },
-    { transform: `perspective(900px) translate(${dx * .16}px,${dy * .12}px) rotateX(12deg) rotateY(-18deg) rotateZ(8deg) scale(.9)`, opacity: 1, clipPath: "inset(3% 3% 3% 3%)", offset: .2 },
-    { transform: `perspective(900px) translate(${dx * .42}px,${dy * .4}px) rotateX(38deg) rotateY(-42deg) rotateZ(-12deg) scale(.68)`, opacity: .98, clipPath: "inset(10% 10% 10% 10%)", offset: .48 },
-    { transform: `perspective(900px) translate(${dx * .76}px,${dy * .78}px) rotateX(72deg) rotateY(-65deg) rotateZ(10deg) scale(.34)`, opacity: .86, clipPath: "inset(24% 24% 24% 24%)", offset: .8 },
-    { transform: `perspective(900px) translate(${dx}px,${dy}px) rotateX(88deg) rotateY(-82deg) rotateZ(0deg) scale(.04)`, opacity: 0, clipPath: "inset(46% 46% 46% 46%)" }
+    { transform: `perspective(900px) translate(${dx * .16}px,${dy * .12}px) rotateX(12deg) rotateY(18deg) rotateZ(8deg) scale(.9)`, opacity: 1, clipPath: "inset(3% 3% 3% 3%)", offset: .2 },
+    { transform: `perspective(900px) translate(${dx * .42}px,${dy * .4}px) rotateX(38deg) rotateY(42deg) rotateZ(-12deg) scale(.68)`, opacity: .98, clipPath: "inset(10% 10% 10% 10%)", offset: .48 },
+    { transform: `perspective(900px) translate(${dx * .76}px,${dy * .78}px) rotateX(72deg) rotateY(65deg) rotateZ(10deg) scale(.34)`, opacity: .86, clipPath: "inset(24% 24% 24% 24%)", offset: .8 },
+    { transform: `perspective(900px) translate(${dx}px,${dy}px) rotateX(88deg) rotateY(82deg) rotateZ(0deg) scale(.04)`, opacity: 0, clipPath: "inset(46% 46% 46% 46%)" }
   ], {
     duration: 1900,
     easing: "cubic-bezier(.2,.66,.22,1)",

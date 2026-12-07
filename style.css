@@ -778,16 +778,24 @@ dialog input,dialog textarea,dialog select {
 }
 
 
-/* Smooth add-to-cart arrival feedback */
+
+/* Magnetic cart pull and satisfying arrival */
 .cart-button {
   transform-origin:center;
   transition:transform .22s ease, box-shadow .22s ease;
+}
+.cart-button.cart-attract {
+  animation:cart-attract .42s ease-in-out infinite alternate;
+  box-shadow:0 0 0 5px rgba(101,112,75,.16);
 }
 .cart-button.cart-arrival {
   animation:cart-arrival .62s cubic-bezier(.2,.8,.2,1);
   box-shadow:0 0 0 6px rgba(101,112,75,.2),0 8px 22px rgba(0,0,0,.16);
 }
-
+@keyframes cart-attract {
+  from { transform:scale(1) rotate(0); }
+  to { transform:scale(1.09) rotate(-3deg); }
+}
 @keyframes cart-arrival {
   0% { transform:translateY(0) rotate(0) scale(1); }
   22% { transform:translateY(-9px) rotate(-9deg) scale(1.12); }
@@ -796,10 +804,6 @@ dialog input,dialog textarea,dialog select {
   82% { transform:translateY(1px) rotate(3deg) scale(.98); }
   100% { transform:translateY(0) rotate(0) scale(1); }
 }
-  45% { transform:scale(1.13); }
-  75% { transform:scale(.96); }
-  100% { transform:scale(1); }
-}
 @media(prefers-reduced-motion:reduce) {
-  .cart-button.cart-arrival { animation:none; }
+  .cart-button.cart-attract,.cart-button.cart-arrival { animation:none; }
 }

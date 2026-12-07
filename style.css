@@ -784,11 +784,18 @@ dialog input,dialog textarea,dialog select {
   transition:transform .22s ease, box-shadow .22s ease;
 }
 .cart-button.cart-arrival {
-  animation:cart-arrival .48s cubic-bezier(.2,.8,.2,1);
-  box-shadow:0 0 0 5px rgba(101,112,75,.16);
+  animation:cart-arrival .62s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 0 0 6px rgba(101,112,75,.2),0 8px 22px rgba(0,0,0,.16);
 }
+
 @keyframes cart-arrival {
-  0% { transform:scale(1); }
+  0% { transform:translateY(0) rotate(0) scale(1); }
+  22% { transform:translateY(-9px) rotate(-9deg) scale(1.12); }
+  42% { transform:translateY(2px) rotate(8deg) scale(.94); }
+  62% { transform:translateY(-5px) rotate(-5deg) scale(1.06); }
+  82% { transform:translateY(1px) rotate(3deg) scale(.98); }
+  100% { transform:translateY(0) rotate(0) scale(1); }
+}
   45% { transform:scale(1.13); }
   75% { transform:scale(.96); }
   100% { transform:scale(1); }

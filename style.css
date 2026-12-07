@@ -88,20 +88,37 @@ nav a {
 }
 
 .cart-button {
+  position:relative;
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
   border:1px solid var(--line);
   background:#fff;
-  border-radius:30px;
-  padding:10px 17px;
+  border-radius:50%;
+  padding:0;
   color:var(--ink);
   cursor:pointer;
 }
 
+.cart-icon {
+  width:27px;
+  height:27px;
+  display:block;
+}
+
 .cart-button b {
-  background:var(--olive);
-  color:white;
-  border-radius:50%;
-  padding:2px 7px;
-  margin-right:6px;
+  position:absolute;
+  top:15px;
+  left:50%;
+  transform:translateX(-50%);
+  min-width:15px;
+  color:var(--olive);
+  font-size:10px;
+  line-height:1;
+  text-align:center;
+  font-weight:700;
+  pointer-events:none;
 }
 
 /* Hero */

@@ -1180,3 +1180,223 @@ dialog input,dialog textarea,dialog select {
 @media(prefers-reduced-motion:reduce) {
   .review-card,.review-submit,.record-button { transition:none; }
 }
+
+
+/* AJA spacious centered page layout */
+main > section:not(.hero) {
+  scroll-margin-top: 96px;
+}
+.products-section {
+  padding: clamp(76px, 9vw, 116px) 24px;
+}
+.products-section > .section-heading,
+.products-section > .product-grid,
+.products-section > .filters {
+  width: min(1220px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+.products-section > .section-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  margin-bottom: 38px;
+}
+.section-heading h2 {
+  margin: 0;
+  line-height: 1.5;
+}
+.section-heading p {
+  margin: 0;
+  line-height: 2;
+  text-align: center;
+}
+.product-grid {
+  gap: clamp(18px, 2.2vw, 28px);
+}
+.product-card {
+  padding: 14px;
+}
+.product-card h3,
+.product-card p {
+  text-align: center;
+}
+.product-card .product-bottom {
+  padding: 0 4px;
+}
+.benefits {
+  min-height: 94px;
+  align-items: center;
+  gap: clamp(28px, 7vw, 100px);
+  padding: 25px 24px;
+}
+.reviews-section {
+  padding: clamp(76px, 9vw, 116px) 24px;
+}
+.reviews-inner {
+  width: min(960px, 100%);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 34px;
+}
+.reviews-intro {
+  text-align: center;
+  padding: 0;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.reviews-intro h2 {
+  margin: 14px 0;
+  line-height: 1.55;
+}
+.reviews-intro > p {
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 2.2;
+}
+.reviews-promise {
+  margin: 24px auto 0;
+  text-align: right;
+  width: fit-content;
+}
+.reviews-count-note {
+  justify-content: center;
+  margin-top: 20px;
+}
+.reviews-content {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  gap: 24px;
+}
+.review-form,
+.reviews-list-wrap {
+  padding: clamp(24px, 4vw, 38px);
+}
+.review-form-head,
+.reviews-list-heading {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+}
+.review-field {
+  margin: 20px 0;
+  line-height: 1.8;
+}
+.review-field input,
+.review-field textarea {
+  padding: 15px 16px;
+  line-height: 1.9;
+}
+.voice-recorder {
+  margin: 24px 0;
+  padding: 20px;
+}
+.about {
+  padding: clamp(72px, 9vw, 110px) 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 26px;
+}
+.about > div:last-child {
+  max-width: 680px;
+  margin: 0 auto;
+}
+.about h2 {
+  line-height: 1.6;
+  margin: 14px 0;
+}
+.about p {
+  max-width: 620px;
+  margin: 0 auto;
+  line-height: 2.2;
+}
+.about-symbol {
+  width: 132px;
+  height: 132px;
+  font-size: 76px;
+  margin: 0 auto;
+}
+footer {
+  padding: 58px 20px;
+  line-height: 2;
+}
+footer p {
+  margin: 12px 0 20px;
+  line-height: 2;
+}
+@media(max-width:800px) {
+  .products-section {
+    padding: 64px 18px;
+  }
+  .products-section > .section-heading {
+    margin-bottom: 26px;
+    gap: 8px;
+  }
+  .product-grid {
+    gap: 14px;
+  }
+  .benefits {
+    gap: 18px 30px;
+    padding: 24px 18px;
+  }
+  .reviews-section {
+    padding: 64px 18px;
+  }
+  .reviews-inner {
+    gap: 28px;
+  }
+  .about {
+    padding: 64px 22px;
+  }
+}
+@media(max-width:520px) {
+  .products-section {
+    padding: 54px 15px;
+  }
+  .section-heading h2 {
+    font-size: 27px;
+  }
+  .section-heading p {
+    font-size: 12px;
+  }
+  .product-grid {
+    gap: 12px;
+  }
+  .product-card {
+    padding: 9px;
+  }
+  .benefits {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 14px;
+    padding: 25px 16px;
+  }
+  .reviews-section {
+    padding: 54px 15px;
+  }
+  .reviews-intro h2 {
+    font-size: 30px;
+  }
+  .reviews-intro > p {
+    font-size: 13px;
+  }
+  .review-form,
+  .reviews-list-wrap {
+    padding: 20px 16px;
+  }
+  .review-form-head,
+  .reviews-list-heading {
+    margin-bottom: 19px;
+  }
+  .about {
+    padding: 54px 18px;
+  }
+  footer {
+    padding: 46px 18px;
+  }
+}

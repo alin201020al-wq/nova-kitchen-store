@@ -408,7 +408,189 @@ $("#checkoutForm").addEventListener("submit", async event => {
   }
 });
 
+
+/* Customer reviews with optional voice recording */
+let reviewBlob = null;
+let reviewPreviewUrl = null;
+let mediaRecorder = null;
+let recordingStream = null;
+let recordingTimer = null;
+
+function setReviewMessage(message, isError = false) {
+  const el = $("#reviewMessage");
+  if (!el) return;
+  el.textContent = message;
+  el.style.color = isError ? "#a33b31" : "";
+}
+
+function supportedAudioType() {
+  const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/ogg"];
+  return types.find(type => window.MediaRecorder?.isTypeSupported?.(type)) || "";
+}
+
+function clearVoiceRecording() {
+  if (recordingTimer) clearTimeout(recordingTimer);
+  if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+  recordingStream?.getTracks().forEach(track => track.stop());
+  recordingStream = null;
+  mediaRecorder = null;
+  reviewBlob = null;
+  if (reviewPreviewUrl) URL.revokeObjectURL(reviewPreviewUrl);
+  reviewPreviewUrl = null;
+  $("#audioPreview").removeAttribute("src");
+  $("#audioPreview").hidden = true;
+  $("#startRecording").disabled = false;
+  $("#stopRecording").disabled = true;
+  $("#clearRecording").disabled = true;
+  $("#recordHint").textContent = "اضغط بدء التسجيل واسمح باستخدام الميكروفون. الحد الأقصى 60 ثانية.";
+}
+
+$("#startRecording").addEventListener("click", async () => {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    setReviewMessage("التسجيل الصوتي غير مدعوم في هذا المتصفح. جرّب تحديث المتصفح.", true);
+    return;
+  }
+  try {
+    recordingStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mimeType = supportedAudioType();
+    mediaRecorder = new MediaRecorder(recordingStream, mimeType ? { mimeType } : undefined);
+    const chunks = [];
+    mediaRecorder.addEventListener("dataavailable", event => {
+      if (event.data?.size) chunks.push(event.data);
+    });
+    mediaRecorder.addEventListener("stop", () => {
+      const type = mediaRecorder?.mimeType || mimeType || "audio/webm";
+      reviewBlob = new Blob(chunks, { type });
+      if (reviewPreviewUrl) URL.revokeObjectURL(reviewPreviewUrl);
+      reviewPreviewUrl = URL.createObjectURL(reviewBlob);
+      $("#audioPreview").src = reviewPreviewUrl;
+      $("#audioPreview").hidden = false;
+      $("#startRecording").disabled = false;
+      $("#stopRecording").disabled = true;
+      $("#clearRecording").disabled = false;
+      $("#recordHint").textContent = "تم التسجيل. استمع للمقطع قبل الإرسال.";
+      recordingStream?.getTracks().forEach(track => track.stop());
+      recordingStream = null;
+    }, { once: true });
+    mediaRecorder.start();
+    $("#startRecording").disabled = true;
+    $("#stopRecording").disabled = false;
+    $("#clearRecording").disabled = true;
+    $("#recordHint").textContent = "🔴 جاري التسجيل... الحد الأقصى 60 ثانية.";
+    recordingTimer = setTimeout(() => {
+      if (mediaRecorder?.state === "recording") mediaRecorder.stop();
+    }, 60000);
+  } catch (error) {
+    console.error("Microphone error:", error);
+    setReviewMessage("لم نتمكن من تشغيل الميكروفون. تأكد من السماح للمتصفح باستخدامه.", true);
+  }
+});
+
+$("#stopRecording").addEventListener("click", () => {
+  if (recordingTimer) clearTimeout(recordingTimer);
+  if (mediaRecorder?.state === "recording") mediaRecorder.stop();
+});
+$("#clearRecording").addEventListener("click", clearVoiceRecording);
+
+async function loadCustomerReviews() {
+  const target = $("#reviewsList");
+  if (!supabaseClient) {
+    target.innerHTML = '<p class="empty">تعذر تحميل الآراء حالياً.</p>';
+    return;
+  }
+  const { data, error } = await supabaseClient
+    .from("customer_reviews")
+    .select("id,customer_name,rating,review_text,audio_path,created_at")
+    .eq("is_approved", true)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error) {
+    console.error("Reviews load error:", error);
+    target.innerHTML = '<p class="empty">تعذر تحميل آراء العملاء حالياً.</p>';
+    return;
+  }
+  if (!data?.length) {
+    target.innerHTML = '<p class="empty">كن أول من يشاركنا تجربته مع أجا 🌿</p>';
+    return;
+  }
+  target.innerHTML = data.map(review => {
+    const audioUrl = review.audio_path
+      ? supabaseClient.storage.from("customer-voice-reviews").getPublicUrl(review.audio_path).data.publicUrl
+      : "";
+    return `
+      <article class="review-card">
+        <div class="review-card-top"><strong>${escapeHTML(review.customer_name)}</strong><span class="review-rating" aria-label="التقييم ${Number(review.rating)} من 5">${"★".repeat(Number(review.rating))}${"☆".repeat(5 - Number(review.rating))}</span></div>
+        ${review.review_text ? `<p>${escapeHTML(review.review_text)}</p>` : ""}
+        ${audioUrl ? `<audio controls preload="none" src="${escapeHTML(audioUrl)}"></audio>` : ""}
+        <small>${new Date(review.created_at).toLocaleDateString("ar-SA")}</small>
+      </article>`;
+  }).join("");
+}
+
+$("#reviewForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!supabaseClient) {
+    setReviewMessage("تعذر الاتصال بالمتجر حالياً.", true);
+    return;
+  }
+  if (mediaRecorder?.state === "recording") {
+    setReviewMessage("أوقف التسجيل أولاً قبل إرسال رأيك.", true);
+    return;
+  }
+  if (reviewBlob && reviewBlob.size > 8 * 1024 * 1024) {
+    setReviewMessage("حجم التسجيل أكبر من الحد المسموح (8 ميجابايت).", true);
+    return;
+  }
+  const form = event.currentTarget;
+  const submit = $("#submitReview");
+  const data = new FormData(form);
+  const review = {
+    customer_name: String(data.get("customer_name") || "").trim(),
+    rating: Number(data.get("rating") || 5),
+    review_text: String(data.get("review_text") || "").trim() || null,
+    is_approved: false
+  };
+  if (review.customer_name.length < 2) {
+    setReviewMessage("اكتب اسمك بشكل صحيح.", true);
+    return;
+  }
+  submit.disabled = true;
+  submit.textContent = "جاري إرسال رأيك...";
+  setReviewMessage("جاري إرسال رأيك...");
+  let uploadedPath = null;
+  try {
+    if (reviewBlob) {
+      const extension = reviewBlob.type.includes("mp4") ? "mp4"
+        : reviewBlob.type.includes("ogg") ? "ogg"
+        : reviewBlob.type.includes("mpeg") ? "mp3"
+        : reviewBlob.type.includes("wav") ? "wav" : "webm";
+      uploadedPath = `reviews/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabaseClient.storage
+        .from("customer-voice-reviews")
+        .upload(uploadedPath, reviewBlob, { contentType: reviewBlob.type, upsert: false });
+      if (uploadError) throw uploadError;
+      review.audio_path = uploadedPath;
+    }
+    const { error } = await supabaseClient.from("customer_reviews").insert(review);
+    if (error) throw error;
+    form.reset();
+    clearVoiceRecording();
+    setReviewMessage("وصلنا رأيك، شكراً لك! سيظهر بعد مراجعته واعتماده.");
+  } catch (error) {
+    console.error("Review submit error:", error);
+    if (uploadedPath) {
+      await supabaseClient.storage.from("customer-voice-reviews").remove([uploadedPath]);
+    }
+    setReviewMessage("تعذر إرسال الرأي الآن. حاول مرة أخرى بعد قليل.", true);
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "إرسال رأيي";
+  }
+});
+
+
 $("#year").textContent = new Date().getFullYear();
+loadCustomerReviews();
 
 renderCart();
 loadProducts();

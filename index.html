@@ -42,36 +42,42 @@
   </section>
 
   <section class="reviews-section" id="reviews">
-    <div class="section-heading reviews-heading">
-      <div><span class="eyebrow">تجارب عملائنا</span><h2>آراء العملاء</h2></div>
-      <p>يسعدنا نسمع تجربتك مع أجا، كتابةً أو بصوتك.</p>
-    </div>
-    <div class="reviews-layout">
-      <form id="reviewForm" class="review-form">
-        <h3>شاركنا رأيك</h3>
-        <label>اسمك<input name="customer_name" required minlength="2" maxlength="80" placeholder="اكتب اسمك"></label>
-        <label>تقييمك</label>
-        <div class="review-stars" role="radiogroup" aria-label="التقييم من نجمة إلى خمس نجوم">
-          <input type="radio" name="rating" id="rating5" value="5" checked><label for="rating5" title="5 نجوم">★</label>
-          <input type="radio" name="rating" id="rating4" value="4"><label for="rating4" title="4 نجوم">★</label>
-          <input type="radio" name="rating" id="rating3" value="3"><label for="rating3" title="3 نجوم">★</label>
-          <input type="radio" name="rating" id="rating2" value="2"><label for="rating2" title="نجمتان">★</label>
-          <input type="radio" name="rating" id="rating1" value="1"><label for="rating1" title="نجمة">★</label>
-        </div>
-        <label>رأيك (اختياري)<textarea name="review_text" rows="3" maxlength="1200" placeholder="كيف كانت تجربتك؟"></textarea></label>
-        <div class="voice-recorder">
-          <strong>أو سجّل رأيك بصوتك 🎙️</strong>
-          <p id="recordHint">اضغط بدء التسجيل واسمح باستخدام الميكروفون. الحد الأقصى 60 ثانية.</p>
-          <div class="record-actions"><button type="button" id="startRecording" class="record-button">● بدء التسجيل</button><button type="button" id="stopRecording" class="record-button secondary" disabled>إيقاف التسجيل</button><button type="button" id="clearRecording" class="record-button secondary" disabled>حذف</button></div>
-          <audio id="audioPreview" controls hidden></audio>
-        </div>
-        <button class="checkout-button" type="submit" id="submitReview">إرسال رأيي</button>
-        <p id="reviewMessage" class="form-note" role="status" aria-live="polite">ستتم مراجعة رأيك قبل نشره في المتجر.</p>
-      </form>
-      <div class="reviews-list-wrap"><h3>ماذا يقول عملاؤنا؟</h3><div id="reviewsList" class="reviews-list"><p class="empty">جاري تحميل آراء العملاء...</p></div></div>
+    <div class="reviews-inner">
+      <div class="reviews-intro">
+        <span class="eyebrow">صوت عملائنا يهمنا</span>
+        <h2>تجارب تُحكى،<br><em>وثقة نعتز بها.</em></h2>
+        <p>كل رأي يساعدنا أن نقدم تجربة أجمل. شاركنا تجربتك مع أجا بالطريقة التي تريحك.</p>
+        <div class="reviews-promise"><span>✦</span><div><strong>رأيك يصنع الفرق</strong><small>نقرأ كل مشاركة بعناية قبل عرضها.</small></div></div>
+        <div class="reviews-count-note"><span class="reviews-count-mark">A</span><span>آراء حقيقية من عملاء أجا</span></div>
+      </div>
+      <div class="reviews-content">
+        <form id="reviewForm" class="review-form">
+          <div class="review-form-head"><div><span class="form-kicker">شاركنا تجربتك</span><h3>كيف كانت تجربتك؟</h3></div><span class="form-spark">✳</span></div>
+          <label class="review-field">الاسم<input name="customer_name" required minlength="2" maxlength="80" placeholder="الاسم الذي سيظهر مع رأيك"></label>
+          <fieldset class="rating-field"><legend>تقييمك للمتجر</legend>
+            <div class="review-stars" role="radiogroup" aria-label="التقييم من نجمة إلى خمس نجوم">
+              <input type="radio" name="rating" id="rating5" value="5" checked><label for="rating5" title="5 نجوم">★</label>
+              <input type="radio" name="rating" id="rating4" value="4"><label for="rating4" title="4 نجوم">★</label>
+              <input type="radio" name="rating" id="rating3" value="3"><label for="rating3" title="3 نجوم">★</label>
+              <input type="radio" name="rating" id="rating2" value="2"><label for="rating2" title="نجمتان">★</label>
+              <input type="radio" name="rating" id="rating1" value="1"><label for="rating1" title="نجمة">★</label>
+            </div>
+          </fieldset>
+          <label class="review-field">اكتب رأيك <span class="optional-label">اختياري</span><textarea name="review_text" rows="4" maxlength="1200" placeholder="يسعدنا نعرف وش أعجبك في تجربتك..."></textarea></label>
+          <div class="voice-recorder">
+            <div class="voice-recorder-icon">♫</div>
+            <div class="voice-recorder-main"><strong>تفضل تتكلم؟ سجّل رأيك صوتياً</strong><p id="recordHint">تسجيل اختياري بحد أقصى 60 ثانية.</p>
+              <div class="record-actions"><button type="button" id="startRecording" class="record-button"><span>●</span> بدء التسجيل</button><button type="button" id="stopRecording" class="record-button secondary" disabled>إيقاف</button><button type="button" id="clearRecording" class="record-button secondary" disabled>حذف التسجيل</button></div>
+              <audio id="audioPreview" controls hidden></audio>
+            </div>
+          </div>
+          <button class="review-submit" type="submit" id="submitReview">إرسال التقييم <span>←</span></button>
+          <p id="reviewMessage" class="form-note" role="status" aria-live="polite">لن يظهر رأيك للزوار إلا بعد مراجعته.</p>
+        </form>
+        <div class="reviews-list-wrap"><div class="reviews-list-heading"><div><span class="form-kicker">من مجتمع أجا</span><h3>ماذا يقول عملاؤنا؟</h3></div><span class="reviews-heading-star">★</span></div><div id="reviewsList" class="reviews-list"><p class="empty">جاري تحميل آراء العملاء...</p></div></div>
+      </div>
     </div>
   </section>
-
   <section class="about" id="about">
     <div class="about-symbol">A.</div>
     <div><span class="eyebrow">عن AJA | أجا</span><h2>تفاصيل أنيقة،<br>وجمعة أجمل.</h2>

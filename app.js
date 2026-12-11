@@ -13,7 +13,7 @@ let cart = [];
 const productImageStyle = document.createElement("style");
 productImageStyle.textContent = `
   .product-visual {
-    height: 190px !important;
+    height: 150px !important;
     width: 100%;
     position: relative;
     overflow: hidden;
@@ -28,9 +28,9 @@ productImageStyle.textContent = `
     height: 100%;
     max-width: 100%;
     max-height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     object-position: center;
-    padding: 0;
+    padding: 8px;
     display: block;
     z-index: 1;
   }
@@ -44,7 +44,7 @@ productImageStyle.textContent = `
 
   @media(max-width:420px) {
     .product-visual {
-      height: 145px !important;
+      height: 112px !important;
     }
   }
 `;

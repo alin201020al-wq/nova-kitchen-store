@@ -461,7 +461,42 @@ adminContent.addEventListener("click", async event => {
   const statusButton = event.target.closest("[data-save-status]");
   const toggleReview = event.target.closest("[data-toggle-review]");
   const deleteReview = event.target.closest("[data-delete-review]");
-  if(toggleReview){toggleReview.disabled=true;const {error}=await supabaseClient.from("customer_reviews").update({is_approved:toggleReview.dataset.approved!=="true"}).eq("id",toggleReview.dataset.toggleReview);if(error){alert("تعذر تحديث الحالة.");toggleReview.disabled=false;return;}await loadCustomerVoiceReviews();return;}
+  if (toggleReview) {
+    const reviewId = toggleReview.dataset.toggleReview;
+    const nextApproved = toggleReview.dataset.approved !== "true";
+    toggleReview.disabled = true;
+    const originalText = toggleReview.textContent;
+    toggleReview.textContent = "جاري تحديث الحالة...";
+
+    try {
+      // Refresh the JWT so the latest admin app_metadata role is used by RLS.
+      const { data: refreshed, error: refreshError } = await supabaseClient.auth.refreshSession();
+      if (refreshError) throw refreshError;
+      if (!refreshed.session || refreshed.session.user?.app_metadata?.role !== "admin") {
+        throw new Error("صلاحية المشرف غير محدثة. سجّل الخروج ثم ادخل مرة أخرى.");
+      }
+
+      const { data: updated, error } = await supabaseClient
+        .from("customer_reviews")
+        .update({ is_approved: nextApproved })
+        .eq("id", reviewId)
+        .select("id")
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!updated) {
+        throw new Error("لم يتم تعديل أي سجل. تحقق من صلاحيات المشرف أو حدّث تسجيل الدخول.");
+      }
+
+      await loadCustomerVoiceReviews();
+    } catch (err) {
+      console.error("Review status update failed:", err);
+      alert("تعذر تحديث الحالة: " + (err.message || "خطأ غير معروف"));
+      toggleReview.disabled = false;
+      toggleReview.textContent = originalText;
+    }
+    return;
+  }
   if (deleteReview) {
     if (!confirm("حذف التقييم والتسجيل الصوتي نهائياً؟")) return;
     deleteReview.disabled = true;

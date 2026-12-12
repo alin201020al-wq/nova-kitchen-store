@@ -513,10 +513,15 @@ async function loadCustomerReviews() {
     target.innerHTML = '<p class="empty">كن أول من يشاركنا تجربته مع أجا 🌿</p>';
     return;
   }
-  target.innerHTML = data.map(review => {
-    const audioUrl = review.audio_path
-      ? supabaseClient.storage.from("customer-voice-reviews").getPublicUrl(review.audio_path).data.publicUrl
-      : "";
+  const reviewCards = await Promise.all(data.map(async review => {
+    let audioUrl = "";
+    if (review.audio_path) {
+      const { data: signedAudio, error: audioError } = await supabaseClient.storage
+        .from("customer-voice-reviews")
+        .createSignedUrl(review.audio_path, 3600);
+      if (audioError) console.error("Approved review audio URL error:", audioError);
+      audioUrl = signedAudio?.signedUrl || "";
+    }
     return `
       <article class="review-card">
         <div class="review-card-top"><strong>${escapeHTML(review.customer_name)}</strong><span class="review-rating" aria-label="التقييم ${Number(review.rating)} من 5">${"★".repeat(Number(review.rating))}${"☆".repeat(5 - Number(review.rating))}</span></div>
@@ -524,7 +529,8 @@ async function loadCustomerReviews() {
         ${audioUrl ? `<audio controls preload="none" src="${escapeHTML(audioUrl)}"></audio>` : ""}
         <small>${new Date(review.created_at).toLocaleDateString("ar-SA")}</small>
       </article>`;
-  }).join("");
+  }));
+  target.innerHTML = reviewCards.join("");
 }
 
 $("#reviewForm").addEventListener("submit", async event => {

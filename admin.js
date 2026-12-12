@@ -240,7 +240,7 @@ function renderCustomerVoiceSection() {
   <div id="voiceReviewsList">جاري تحميل جميع التقييمات...</div></section>`;
   $("#adminReviewForm").addEventListener("submit", addAdminReview); loadCustomerVoiceReviews();
 }
-async function addAdminReview(e){e.preventDefault();const b=$("#adminReviewSubmit");b.disabled=true;try{const f=$("#adminReviewAudio").files[0];let path=null;if(f){const ext=(f.name.split(".").pop()||"webm").toLowerCase();if(!["webm","ogg","mp4","m4a","mp3","wav"].includes(ext)||f.size>15*1024*1024)throw new Error("صيغة أو حجم التسجيل غير مدعوم.");path="reviews/"+crypto.randomUUID()+"."+ext;const up=await supabaseClient.storage.from("customer-voice-reviews").upload(path,f,{contentType:f.type||"audio/"+ext});if(up.error)throw up.error;}const ins=await supabaseClient.from("customer_reviews").insert({customer_name:$("#adminReviewName").value.trim(),rating:Number($("#adminReviewRating").value),review_text:$("#adminReviewText").value.trim()||null,audio_path:path,is_approved:$("#adminReviewApproved").checked});if(ins.error){if(path)await supabaseClient.storage.from("customer-voice-reviews").remove([path]);throw ins.error;}$("#adminReviewForm").reset();$("#adminReviewApproved").checked=true;alert("تمت إضافة التقييم.");await loadCustomerVoiceReviews();}catch(err){console.error(err);alert(err.message||"تعذرت الإضافة.");}finally{b.disabled=false;}}
+async function addAdminReview(e){e.preventDefault();const b=$("#adminReviewSubmit");b.disabled=true;try{const f=$("#adminReviewAudio").files[0];let path=null;if(f){const ext=(f.name.split(".").pop()||"webm").toLowerCase();if(!["webm","ogg","mp4","m4a","mp3","wav"].includes(ext)||f.size>8*1024*1024)throw new Error("صيغة أو حجم التسجيل غير مدعوم. الحد الأقصى 8 ميجابايت.");path="reviews/"+crypto.randomUUID()+"."+ext;const up=await supabaseClient.storage.from("customer-voice-reviews").upload(path,f,{contentType:f.type||"audio/"+ext});if(up.error)throw up.error;}const ins=await supabaseClient.from("customer_reviews").insert({customer_name:$("#adminReviewName").value.trim(),rating:Number($("#adminReviewRating").value),review_text:$("#adminReviewText").value.trim()||null,audio_path:path,is_approved:$("#adminReviewApproved").checked});if(ins.error){if(path)await supabaseClient.storage.from("customer-voice-reviews").remove([path]);throw ins.error;}$("#adminReviewForm").reset();$("#adminReviewApproved").checked=true;alert("تمت إضافة التقييم.");await loadCustomerVoiceReviews();}catch(err){console.error(err);alert(err.message||"تعذرت الإضافة.");}finally{b.disabled=false;}}
 async function loadCustomerVoiceReviews(){const box=$("#voiceReviewsList");if(!box)return;const {data,error}=await supabaseClient.from("customer_reviews").select("id,customer_name,rating,review_text,audio_path,is_approved,created_at").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل التقييمات.";return;}if(!data?.length){box.innerHTML="<p>لا توجد تقييمات حالياً.</p>";return;}const cards=await Promise.all(data.map(async r=>{let audio="";if(r.audio_path){const {data:s}=await supabaseClient.storage.from("customer-voice-reviews").createSignedUrl(r.audio_path,3600);audio=s?.signedUrl?`<audio controls preload="none" src="${escapeHTML(s.signedUrl)}" style="width:100%;margin:12px 0;"></audio>`:"<p>تعذر تشغيل التسجيل.</p>";}return `<article style="border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0;"><strong>${escapeHTML(r.customer_name)}</strong> <span>${r.is_approved?"ظاهر للعملاء":"مخفي"}</span><small style="display:block;color:#777;">${formatDate(r.created_at)} · ${Number(r.rating)}/5 نجوم</small>${r.review_text?`<p>${escapeHTML(r.review_text)}</p>`:""}${audio}<button type="button" data-toggle-review="${escapeHTML(r.id)}" data-approved="${r.is_approved}" style="background:#16803c;">${r.is_approved?"إخفاء من المتجر":"اعتماد وإظهار للعملاء"}</button> <button type="button" data-delete-review="${escapeHTML(r.id)}" style="background:#b42318;">حذف التقييم والتسجيل</button></article>`;}));box.innerHTML=cards.join("");}
 /* =========================
    تحميل طلبات العملاء
@@ -289,13 +289,13 @@ async function loadOrders() {
         data-status="${escapeHTML(order.id)}"
         style="display:block;width:100%;padding:12px;margin:8px 0;"
       >
-        ${["new", "processing", "shipped", "completed", "cancelled"].map(status => `
+        ${["new", "processing", "shipped", "delivered", "cancelled"].map(status => `
           <option value="${status}" ${order.status === status ? "selected" : ""}>
             ${({
               new: "جديد",
               processing: "قيد التجهيز",
               shipped: "تم الشحن",
-              completed: "مكتمل",
+              delivered: "مكتمل",
               cancelled: "ملغي"
             })[status]}
           </option>
@@ -472,8 +472,8 @@ adminContent.addEventListener("click", async event => {
       // Refresh the JWT so the latest admin app_metadata role is used by RLS.
       const { data: refreshed, error: refreshError } = await supabaseClient.auth.refreshSession();
       if (refreshError) throw refreshError;
-      if (!refreshed.session || refreshed.session.user?.app_metadata?.role !== "admin") {
-        throw new Error("صلاحية المشرف غير محدثة. سجّل الخروج ثم ادخل مرة أخرى.");
+      if (!refreshed.session?.user) {
+        throw new Error("انتهت الجلسة. سجّل الدخول مرة أخرى.");
       }
 
       const { data: updated, error } = await supabaseClient

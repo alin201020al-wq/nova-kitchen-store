@@ -31,7 +31,7 @@ function showMessage(message, isError = true) {
 }
 
 function formatDate(value) {
-  return new Date(value).toLocaleString("ar-SA-u-ca-gregory");
+  return new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date(value));
 }
 
 /* =========================

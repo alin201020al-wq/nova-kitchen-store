@@ -396,7 +396,7 @@ adminContent.addEventListener("submit", async event => {
 
     if (error) {
       console.error(error);
-      throw new Error("تعذر حفظ المنتج. تحقق من الصلاحيات.");
+      throw new Error("تعذر حفظ المنتج: " + error.message);
     }
 
     $("#productMessage").textContent = "تمت إضافة المنتج بنجاح.";
@@ -501,13 +501,13 @@ adminContent.addEventListener("click", async event => {
     if (!confirm("حذف التقييم والتسجيل الصوتي نهائياً؟")) return;
     deleteReview.disabled = true;
     const { data: review, error: readError } = await supabaseClient.from("customer_reviews").select("audio_path").eq("id", deleteReview.dataset.deleteReview).single();
-    if (readError) { alert("تعذر قراءة بيانات التسجيل."); deleteReview.disabled = false; return; }
+    if (readError) { alert("تعذر قراءة بيانات التسجيل: " + readError.message); deleteReview.disabled = false; return; }
     if (review.audio_path) {
       const { error: storageError } = await supabaseClient.storage.from("customer-voice-reviews").remove([review.audio_path]);
-      if (storageError) { alert("تعذر حذف الملف الصوتي."); deleteReview.disabled = false; return; }
+      if (storageError) { alert("تعذر حذف الملف الصوتي: " + storageError.message); deleteReview.disabled = false; return; }
     }
     const { error } = await supabaseClient.from("customer_reviews").delete().eq("id", deleteReview.dataset.deleteReview);
-    if (error) { alert("تعذر حذف سجل التقييم."); deleteReview.disabled = false; return; }
+    if (error) { alert("تعذر حذف سجل التقييم: " + error.message); deleteReview.disabled = false; return; }
     alert("تم الحذف."); await loadCustomerVoiceReviews(); return;
   }
 
@@ -562,7 +562,7 @@ adminContent.addEventListener("click", async event => {
 
     if (error) {
       console.error(error);
-      alert("تعذر حذف المنتج. تحقق من الصلاحيات.");
+      alert("تعذر حذف المنتج: " + error.message);
       return;
     }
 

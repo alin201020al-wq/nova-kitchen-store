@@ -52,6 +52,7 @@ function renderDashboard() {
   $("#showProducts").addEventListener("click", () => showSection("products"));
   $("#showManageProducts").addEventListener("click", () => showSection("manage"));
   $("#showOrders").addEventListener("click", () => showSection("orders"));
+  $("#showReviews").addEventListener("click", () => showSection("reviews"));
 
   showSection("products");
 }

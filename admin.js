@@ -230,70 +230,18 @@ function renderOrdersSection() {
    مراجعة التسجيلات الصوتية
 ========================= */
 function renderCustomerVoiceSection() {
-  $("#sectionContent").innerHTML = '<section style="margin:20px 0;"><h2>تسجيلات العملاء بانتظار المراجعة</h2><p>استمع للتسجيل، ثم اعتمده ليظهر في المتجر أو احذفه.</p><div id="voiceReviewsList">جاري تحميل التسجيلات...</div></section>';
-  loadCustomerVoiceReviews();
+  $("#sectionContent").innerHTML = `<section style="margin:20px 0;"><h2>جميع آراء وتسجيلات العملاء</h2>
+  <form id="adminReviewForm" style="border:1px solid #ddd;border-radius:12px;padding:16px;margin:15px 0;">
+  <h3>إضافة تقييم جديد</h3><label>اسم العميل<input id="adminReviewName" required minlength="2" maxlength="80" style="display:block;width:100%;padding:10px;margin:7px 0;"></label>
+  <label>التقييم<select id="adminReviewRating" style="display:block;padding:10px;margin:7px 0;"><option value="5">5 نجوم</option><option value="4">4 نجوم</option><option value="3">3 نجوم</option><option value="2">نجمتان</option><option value="1">نجمة</option></select></label>
+  <label>نص التقييم<textarea id="adminReviewText" maxlength="1200" rows="3" style="display:block;width:100%;padding:10px;margin:7px 0;"></textarea></label>
+  <label>تسجيل صوتي اختياري<input id="adminReviewAudio" type="file" accept="audio/*" style="display:block;margin:7px 0;"></label>
+  <label><input id="adminReviewApproved" type="checkbox" checked> إظهار التقييم للعملاء مباشرة</label><button type="submit" id="adminReviewSubmit" style="display:block;margin-top:14px;background:#16803c;">إضافة التقييم</button></form>
+  <div id="voiceReviewsList">جاري تحميل جميع التقييمات...</div></section>`;
+  $("#adminReviewForm").addEventListener("submit", addAdminReview); loadCustomerVoiceReviews();
 }
-async function loadCustomerVoiceReviews() {
-  const box = $("#voiceReviewsList");
-  const { data, error } = await supabaseClient.from("customer_reviews")
-    .select("id,customer_name,rating,review_text,audio_path,created_at")
-    .eq("is_approved", false).not("audio_path", "is", null)
-    .order("created_at", { ascending: false });
-  if (error) { box.textContent = "تعذر تحميل التسجيلات."; console.error(error); return; }
-  if (!data?.length) { box.innerHTML = "<p>لا توجد تسجيلات معلّقة حالياً.</p>"; return; }
-  box.innerHTML = data.map(r => {
-    const url = supabaseClient.storage.from("customer-voice-reviews").getPublicUrl(r.audio_path).data.publicUrl;
-    return `<article style="border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0;">
-      <strong>${escapeHTML(r.customer_name)}</strong>
-      <small style="display:block;color:#777;margin-top:6px;">${formatDate(r.created_at)} · التقييم ${Number(r.rating)}/5</small>
-      ${r.review_text ? `<p>${escapeHTML(r.review_text)}</p>` : ""}
-      <audio controls preload="none" src="${escapeHTML(url)}" style="width:100%;margin:12px 0;"></audio>
-      <button type="button" data-approve-review="${escapeHTML(r.id)}" style="background:#16803c;">اعتماد وإظهار للعملاء</button>
-      <button type="button" data-delete-review="${escapeHTML(r.id)}" style="background:#b42318;">حذف التسجيل</button>
-    </article>`;
-  }).join("");
-}
-
-/* =========================
-   رفع صور المنتجات
-========================= */
-
-async function uploadProductImage(file) {
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    throw new Error("اختر صورة بصيغة JPG أو PNG أو WEBP.");
-  }
-
-  if (file.size > MAX_IMAGE_SIZE) {
-    throw new Error("حجم الصورة أكبر من 20 ميجابايت.");
-  }
-
-  const extension = {
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/webp": "webp"
-  }[file.type];
-
-  const filePath = `${crypto.randomUUID()}.${extension}`;
-
-  const { error } = await supabaseClient.storage
-    .from(BUCKET)
-    .upload(filePath, file, {
-      contentType: file.type,
-      upsert: false
-    });
-
-  if (error) {
-    console.error(error);
-    throw new Error("تعذر رفع الصورة. تحقق من صلاحيات التخزين.");
-  }
-
-  const { data } = supabaseClient.storage
-    .from(BUCKET)
-    .getPublicUrl(filePath);
-
-  return data.publicUrl;
-}
-
+async function addAdminReview(e){e.preventDefault();const b=$("#adminReviewSubmit");b.disabled=true;try{const f=$("#adminReviewAudio").files[0];let path=null;if(f){const ext=(f.name.split(".").pop()||"webm").toLowerCase();if(!["webm","ogg","mp4","m4a","mp3","wav"].includes(ext)||f.size>15*1024*1024)throw new Error("صيغة أو حجم التسجيل غير مدعوم.");path="reviews/"+crypto.randomUUID()+"."+ext;const up=await supabaseClient.storage.from("customer-voice-reviews").upload(path,f,{contentType:f.type||"audio/"+ext});if(up.error)throw up.error;}const ins=await supabaseClient.from("customer_reviews").insert({customer_name:$("#adminReviewName").value.trim(),rating:Number($("#adminReviewRating").value),review_text:$("#adminReviewText").value.trim()||null,audio_path:path,is_approved:$("#adminReviewApproved").checked});if(ins.error){if(path)await supabaseClient.storage.from("customer-voice-reviews").remove([path]);throw ins.error;}$("#adminReviewForm").reset();$("#adminReviewApproved").checked=true;alert("تمت إضافة التقييم.");await loadCustomerVoiceReviews();}catch(err){console.error(err);alert(err.message||"تعذرت الإضافة.");}finally{b.disabled=false;}}
+async function loadCustomerVoiceReviews(){const box=$("#voiceReviewsList");if(!box)return;const {data,error}=await supabaseClient.from("customer_reviews").select("id,customer_name,rating,review_text,audio_path,is_approved,created_at").order("created_at",{ascending:false});if(error){box.textContent="تعذر تحميل التقييمات.";return;}if(!data?.length){box.innerHTML="<p>لا توجد تقييمات حالياً.</p>";return;}const cards=await Promise.all(data.map(async r=>{let audio="";if(r.audio_path){const {data:s}=await supabaseClient.storage.from("customer-voice-reviews").createSignedUrl(r.audio_path,3600);audio=s?.signedUrl?`<audio controls preload="none" src="${escapeHTML(s.signedUrl)}" style="width:100%;margin:12px 0;"></audio>`:"<p>تعذر تشغيل التسجيل.</p>";}return `<article style="border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0;"><strong>${escapeHTML(r.customer_name)}</strong> <span>${r.is_approved?"ظاهر للعملاء":"مخفي"}</span><small style="display:block;color:#777;">${formatDate(r.created_at)} · ${Number(r.rating)}/5 نجوم</small>${r.review_text?`<p>${escapeHTML(r.review_text)}</p>`:""}${audio}<button type="button" data-toggle-review="${escapeHTML(r.id)}" data-approved="${r.is_approved}" style="background:#16803c;">${r.is_approved?"إخفاء من المتجر":"اعتماد وإظهار للعملاء"}</button> <button type="button" data-delete-review="${escapeHTML(r.id)}" style="background:#b42318;">حذف التقييم والتسجيل</button></article>`;}));box.innerHTML=cards.join("");}
 /* =========================
    تحميل طلبات العملاء
 ========================= */
@@ -511,17 +459,11 @@ adminContent.addEventListener("click", async event => {
   }
   const deleteOrderButton = event.target.closest("[data-delete-order]");
   const statusButton = event.target.closest("[data-save-status]");
-  const approveReview = event.target.closest("[data-approve-review]");
+  const toggleReview = event.target.closest("[data-toggle-review]");
   const deleteReview = event.target.closest("[data-delete-review]");
-
-  if (approveReview) {
-    approveReview.disabled = true;
-    const { error } = await supabaseClient.from("customer_reviews").update({ is_approved: true }).eq("id", approveReview.dataset.approveReview);
-    if (error) { alert("تعذر اعتماد التسجيل."); approveReview.disabled = false; return; }
-    alert("تم اعتماد التسجيل وسيظهر في آراء العملاء."); await loadCustomerVoiceReviews(); return;
-  }
+  if(toggleReview){toggleReview.disabled=true;const {error}=await supabaseClient.from("customer_reviews").update({is_approved:toggleReview.dataset.approved!=="true"}).eq("id",toggleReview.dataset.toggleReview);if(error){alert("تعذر تحديث الحالة.");toggleReview.disabled=false;return;}await loadCustomerVoiceReviews();return;}
   if (deleteReview) {
-    if (!confirm("هل تريد حذف التسجيل نهائياً؟")) return;
+    if (!confirm("حذف التقييم والتسجيل الصوتي نهائياً؟")) return;
     deleteReview.disabled = true;
     const { data: review, error: readError } = await supabaseClient.from("customer_reviews").select("audio_path").eq("id", deleteReview.dataset.deleteReview).single();
     if (readError) { alert("تعذر قراءة بيانات التسجيل."); deleteReview.disabled = false; return; }
@@ -531,7 +473,7 @@ adminContent.addEventListener("click", async event => {
     }
     const { error } = await supabaseClient.from("customer_reviews").delete().eq("id", deleteReview.dataset.deleteReview);
     if (error) { alert("تعذر حذف سجل التقييم."); deleteReview.disabled = false; return; }
-    alert("تم حذف التسجيل."); await loadCustomerVoiceReviews(); return;
+    alert("تم الحذف."); await loadCustomerVoiceReviews(); return;
   }
 
   if (editButton) {

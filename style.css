@@ -1460,18 +1460,6 @@ footer{background:#27291f}
 
 
 
-/* Keep the hero banner layout and text, remove only the mountain photo */
-.hero {
-  display: flex !important;
-  background:
-    linear-gradient(110deg, rgba(25,30,22,.96), rgba(71,57,39,.86) 58%, rgba(105,82,54,.62)),
-    linear-gradient(135deg, #303b2b, #48533a 52%, #222b22) !important;
-}
-@media(max-width:800px) {
-  .hero {
-    display: flex !important;
-    background-image:
-      linear-gradient(180deg,rgba(13,20,15,.02) 0%,rgba(13,20,15,.08) 38%,rgba(13,20,15,.9) 72%,#182019 100%),
-      linear-gradient(145deg,#303b2b 0%,#48533a 52%,#222b22 100%) !important;
-  }
-}
+
+/* Restore the original mountain hero image */
+.hero{min-height:510px;padding:70px max(7vw,24px);background:linear-gradient(110deg,rgba(25,30,22,.96),rgba(71,57,39,.86) 58%,rgba(105,82,54,.62)),url("nova-camp-hero.jpg.jpeg") center/cover no-repeat!important}

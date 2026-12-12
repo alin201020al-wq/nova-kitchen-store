@@ -1461,5 +1461,4 @@ footer{background:#27291f}
 
 
 
-/* Restore the original mountain hero image */
-.hero{min-height:510px;padding:70px max(7vw,24px);background:linear-gradient(110deg,rgba(25,30,22,.96),rgba(71,57,39,.86) 58%,rgba(105,82,54,.62)),url("nova-camp-hero.jpg.jpeg") center/cover no-repeat!important}
+/* Mountain photo removed. Keep the hero design and text. */

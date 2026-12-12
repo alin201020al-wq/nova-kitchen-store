@@ -44,6 +44,7 @@ function renderDashboard() {
       <button type="button" id="showProducts">المنتجات</button>
       <button type="button" id="showManageProducts">إدارة المنتجات</button>
       <button type="button" id="showOrders">طلبات العملاء</button>
+      <button type="button" id="showReviews">تسجيلات العملاء</button>
     </div>
     <div id="sectionContent"></div>
   `;
@@ -59,7 +60,8 @@ function showSection(section) {
   const buttons = {
     products: $("#showProducts"),
     manage: $("#showManageProducts"),
-    orders: $("#showOrders")
+    orders: $("#showOrders"),
+    reviews: $("#showReviews")
   };
 
   Object.entries(buttons).forEach(([key, button]) => {
@@ -70,8 +72,10 @@ function showSection(section) {
     renderProductsSection();
   } else if (section === "manage") {
     renderAddProductSection();
-  } else {
+  } else if (section === "orders") {
     renderOrdersSection();
+  } else {
+    renderCustomerVoiceSection();
   }
 }
 
@@ -218,6 +222,35 @@ function renderOrdersSection() {
   `;
 
   loadOrders();
+}
+
+
+/* =========================
+   مراجعة التسجيلات الصوتية
+========================= */
+function renderCustomerVoiceSection() {
+  $("#sectionContent").innerHTML = '<section style="margin:20px 0;"><h2>تسجيلات العملاء بانتظار المراجعة</h2><p>استمع للتسجيل، ثم اعتمده ليظهر في المتجر أو احذفه.</p><div id="voiceReviewsList">جاري تحميل التسجيلات...</div></section>';
+  loadCustomerVoiceReviews();
+}
+async function loadCustomerVoiceReviews() {
+  const box = $("#voiceReviewsList");
+  const { data, error } = await supabaseClient.from("customer_reviews")
+    .select("id,customer_name,rating,review_text,audio_path,created_at")
+    .eq("is_approved", false).not("audio_path", "is", null)
+    .order("created_at", { ascending: false });
+  if (error) { box.textContent = "تعذر تحميل التسجيلات."; console.error(error); return; }
+  if (!data?.length) { box.innerHTML = "<p>لا توجد تسجيلات معلّقة حالياً.</p>"; return; }
+  box.innerHTML = data.map(r => {
+    const url = supabaseClient.storage.from("customer-voice-reviews").getPublicUrl(r.audio_path).data.publicUrl;
+    return `<article style="border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0;">
+      <strong>${escapeHTML(r.customer_name)}</strong>
+      <small style="display:block;color:#777;margin-top:6px;">${formatDate(r.created_at)} · التقييم ${Number(r.rating)}/5</small>
+      ${r.review_text ? `<p>${escapeHTML(r.review_text)}</p>` : ""}
+      <audio controls preload="none" src="${escapeHTML(url)}" style="width:100%;margin:12px 0;"></audio>
+      <button type="button" data-approve-review="${escapeHTML(r.id)}" style="background:#16803c;">اعتماد وإظهار للعملاء</button>
+      <button type="button" data-delete-review="${escapeHTML(r.id)}" style="background:#b42318;">حذف التسجيل</button>
+    </article>`;
+  }).join("");
 }
 
 /* =========================
@@ -477,6 +510,28 @@ adminContent.addEventListener("click", async event => {
   }
   const deleteOrderButton = event.target.closest("[data-delete-order]");
   const statusButton = event.target.closest("[data-save-status]");
+  const approveReview = event.target.closest("[data-approve-review]");
+  const deleteReview = event.target.closest("[data-delete-review]");
+
+  if (approveReview) {
+    approveReview.disabled = true;
+    const { error } = await supabaseClient.from("customer_reviews").update({ is_approved: true }).eq("id", approveReview.dataset.approveReview);
+    if (error) { alert("تعذر اعتماد التسجيل."); approveReview.disabled = false; return; }
+    alert("تم اعتماد التسجيل وسيظهر في آراء العملاء."); await loadCustomerVoiceReviews(); return;
+  }
+  if (deleteReview) {
+    if (!confirm("هل تريد حذف التسجيل نهائياً؟")) return;
+    deleteReview.disabled = true;
+    const { data: review, error: readError } = await supabaseClient.from("customer_reviews").select("audio_path").eq("id", deleteReview.dataset.deleteReview).single();
+    if (readError) { alert("تعذر قراءة بيانات التسجيل."); deleteReview.disabled = false; return; }
+    if (review.audio_path) {
+      const { error: storageError } = await supabaseClient.storage.from("customer-voice-reviews").remove([review.audio_path]);
+      if (storageError) { alert("تعذر حذف الملف الصوتي."); deleteReview.disabled = false; return; }
+    }
+    const { error } = await supabaseClient.from("customer_reviews").delete().eq("id", deleteReview.dataset.deleteReview);
+    if (error) { alert("تعذر حذف سجل التقييم."); deleteReview.disabled = false; return; }
+    alert("تم حذف التسجيل."); await loadCustomerVoiceReviews(); return;
+  }
 
   if (editButton) {
     const products = JSON.parse($("#productsList").dataset.products || "[]");

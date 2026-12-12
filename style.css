@@ -1409,7 +1409,7 @@ footer p {
 nav{gap:clamp(14px,2.5vw,30px)}
 nav a{transition:color .2s}
 nav a:hover{color:var(--olive)}
-.hero{min-height:510px;padding:70px max(7vw,24px);background:linear-gradient(110deg,rgba(25,30,22,.96),rgba(71,57,39,.86) 58%,rgba(105,82,54,.62)),url("nova-camp-hero.jpg.jpeg") center/cover no-repeat!important}
+.hero{min-height:510px;padding:70px max(7vw,24px);background:linear-gradient(110deg,rgba(25,30,22,.96),rgba(71,57,39,.86) 58%,rgba(105,82,54,.62)),#303b2b!important}
 .hero-copy{max-width:680px;padding:34px 38px;background:rgba(24,29,22,.48);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.12)}
 .hero h1{font-size:clamp(38px,5vw,62px);line-height:1.45}
 .primary-link{border-radius:9px;padding:14px 23px}

@@ -1455,3 +1455,5 @@ footer{background:#27291f}
  .variant-picker{gap:5px;flex-wrap:wrap}
  .variant-picker select{min-width:100%;font-size:11px}
 }
+
+/* Cloudflare deployment trigger */

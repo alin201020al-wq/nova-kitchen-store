@@ -581,7 +581,7 @@ $("#reviewForm").addEventListener("submit", async event => {
     if (error) throw error;
     form.reset();
     clearVoiceRecording();
-    setReviewMessage("وصلنا رأيك، شكراً لك! سيظهر بعد مراجعته واعتماده.");
+    setReviewMessage(reviewBlob ? "تم استلام تسجيلك الصوتي بنجاح، وسيتم إحالته للمراجعة قبل نشره. شكرًا لمشاركتك مع أجا." : "وصلنا رأيك، شكراً لك! سيظهر بعد مراجعته واعتماده.");
   } catch (error) {
     console.error("Review submit error:", error);
     if (uploadedPath) {

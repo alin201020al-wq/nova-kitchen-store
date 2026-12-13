@@ -416,11 +416,13 @@ let mediaRecorder = null;
 let recordingStream = null;
 let recordingTimer = null;
 
-function setReviewMessage(message, isError = false) {
+function setReviewMessage(message, isError = false, isSuccess = false) {
   const el = $("#reviewMessage");
   if (!el) return;
   el.textContent = message;
-  el.style.color = isError ? "#a33b31" : "";
+  el.classList.toggle("review-success-notice", isSuccess);
+  el.classList.toggle("review-error-notice", isError);
+  el.setAttribute("role", isSuccess ? "status" : "alert");
 }
 
 function supportedAudioType() {
@@ -579,9 +581,14 @@ $("#reviewForm").addEventListener("submit", async event => {
     }
     const { error } = await supabaseClient.from("customer_reviews").insert(review);
     if (error) throw error;
+    const hadVoiceRecording = Boolean(reviewBlob);
     form.reset();
     clearVoiceRecording();
-    setReviewMessage(reviewBlob ? "تم استلام تسجيلك، وسيتم مراجعته قبل نشره. شكرًا لمشاركتك مع أجا 🤍" : "وصلنا رأيك، شكراً لك! سيظهر بعد مراجعته واعتماده.");
+    if (hadVoiceRecording) {
+      setReviewMessage("تم استلام تسجيلك، وسيتم مراجعته قبل نشره. شكرًا لمشاركتك مع أجا 🤍", false, true);
+    } else {
+      setReviewMessage("وصلنا رأيك، شكراً لك! سيظهر بعد مراجعته واعتماده.", false, true);
+    }
   } catch (error) {
     console.error("Review submit error:", error);
     if (uploadedPath) {

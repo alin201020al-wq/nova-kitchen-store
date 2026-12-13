@@ -1462,3 +1462,79 @@ footer{background:#27291f}
 
 
 /* Mountain photo removed. Keep the hero design and text. */
+
+
+/* Premium AJA review confirmation */
+.review-form .form-note.review-success-notice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 22px 0 0;
+  padding: 18px 18px 18px 16px;
+  overflow: hidden;
+  text-align: right;
+  color: #414632;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.9;
+  background: linear-gradient(120deg, #f7f3e8 0%, #fffdf8 52%, #f0eadb 100%);
+  border: 1px solid rgba(177, 146, 83, .48);
+  border-radius: 13px;
+  box-shadow: 0 9px 26px rgba(54, 57, 39, .08), inset 0 1px 0 rgba(255,255,255,.9);
+  animation: ajaNoticeIn .48s cubic-bezier(.2,.75,.25,1) both;
+}
+.review-form .form-note.review-success-notice::before {
+  content: "✓";
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  background: linear-gradient(145deg, #7b855d, #4e5b3b);
+  border: 2px solid rgba(255,255,255,.85);
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(62,75,45,.2);
+}
+.review-form .form-note.review-success-notice::after {
+  content: "AJA  ✦";
+  position: absolute;
+  left: 14px;
+  bottom: 4px;
+  color: rgba(143, 116, 65, .2);
+  font-family: Georgia, serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+  direction: ltr;
+  pointer-events: none;
+}
+.review-form .form-note.review-error-notice {
+  padding: 12px 14px;
+  color: #9b3f35;
+  background: #fff6f3;
+  border: 1px solid #edc9c1;
+  border-radius: 9px;
+}
+@keyframes ajaNoticeIn {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .review-form .form-note.review-success-notice { animation:none; }
+}
+@media(max-width:520px) {
+  .review-form .form-note.review-success-notice {
+    padding: 15px 13px;
+    font-size: 12px;
+    gap: 10px;
+  }
+  .review-form .form-note.review-success-notice::before {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+}

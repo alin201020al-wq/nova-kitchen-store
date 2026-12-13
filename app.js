@@ -415,6 +415,14 @@ let reviewPreviewUrl = null;
 let mediaRecorder = null;
 let recordingStream = null;
 let recordingTimer = null;
+let recordingCountdown = null;
+let recordingSecondsLeft = 60;
+
+function updateRecordingCountdown() {
+  const minutes = String(Math.floor(recordingSecondsLeft / 60)).padStart(2, "0");
+  const seconds = String(recordingSecondsLeft % 60).padStart(2, "0");
+  $("#recordHint").textContent = `🔴 جاري التسجيل · الوقت المتبقي ${minutes}:${seconds}`;
+}
 
 function setReviewMessage(message, isError = false, isSuccess = false) {
   const el = $("#reviewMessage");
@@ -432,6 +440,10 @@ function supportedAudioType() {
 
 function clearVoiceRecording() {
   if (recordingTimer) clearTimeout(recordingTimer);
+  if (recordingCountdown) clearInterval(recordingCountdown);
+  recordingTimer = null;
+  recordingCountdown = null;
+  recordingSecondsLeft = 60;
   if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
   recordingStream?.getTracks().forEach(track => track.stop());
   recordingStream = null;
@@ -478,7 +490,12 @@ $("#startRecording").addEventListener("click", async () => {
     $("#startRecording").disabled = true;
     $("#stopRecording").disabled = false;
     $("#clearRecording").disabled = true;
-    $("#recordHint").textContent = "🔴 جاري التسجيل... الحد الأقصى 60 ثانية.";
+    recordingSecondsLeft = 60;
+    updateRecordingCountdown();
+    recordingCountdown = setInterval(() => {
+      recordingSecondsLeft = Math.max(0, recordingSecondsLeft - 1);
+      updateRecordingCountdown();
+    }, 1000);
     recordingTimer = setTimeout(() => {
       if (mediaRecorder?.state === "recording") mediaRecorder.stop();
     }, 60000);
@@ -488,8 +505,11 @@ $("#startRecording").addEventListener("click", async () => {
   }
 });
 
-$("#stopRecording").addEventListener("click", () => {
+ $("#stopRecording").addEventListener("click", () => {
   if (recordingTimer) clearTimeout(recordingTimer);
+  if (recordingCountdown) clearInterval(recordingCountdown);
+  recordingTimer = null;
+  recordingCountdown = null;
   if (mediaRecorder?.state === "recording") mediaRecorder.stop();
 });
 $("#clearRecording").addEventListener("click", clearVoiceRecording);
